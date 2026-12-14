@@ -1,0 +1,26 @@
+/.agents
+/.claude
+/.opencode
+AGENTS.md
+CLAUDE.md
+HANDOFF.md
+ROADMAP.md
+
+# .NET build output
+bin/
+obj/
+publish/
+artifacts/
+TestResults/
+*.user
+*.suo
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+*:Zone.Identifier

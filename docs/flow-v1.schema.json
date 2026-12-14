@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Glimpse flow, format version 1",
+  "description": "Defaults here are annotations only; the loader applies the same defaults. Cross-field rules (searchTimeoutMs and durationMs must not exceed stepTimeoutMs) are enforced by the loader, not by this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "steps"],
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/imageStep" },
+          { "$ref": "#/$defs/waitStep" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "imageStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "image"],
+      "properties": {
+        "type": { "const": "image" },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative path with '/' separators, beneath the flow file's directory."
+        },
+        "threshold": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.8 },
+        "searchTimeoutMs": { "type": "integer", "minimum": 1, "default": 10000 },
+        "optional": { "type": "boolean", "default": false },
+        "clickCount": { "type": "integer", "minimum": 1, "maximum": 10, "default": 1 },
+        "stepTimeoutMs": { "type": "integer", "minimum": 1, "default": 30000 }
+      }
+    },
+    "waitStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "wait" },
+        "durationMs": { "type": "integer", "minimum": 1, "default": 1000 },
+        "stepTimeoutMs": { "type": "integer", "minimum": 1, "default": 30000 }
+      }
+    }
+  }
+}
