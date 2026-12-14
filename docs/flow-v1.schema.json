@@ -31,10 +31,10 @@
           "description": "Relative path with '/' separators, beneath the flow file's directory."
         },
         "threshold": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.8 },
-        "searchTimeoutMs": { "type": "integer", "minimum": 1, "default": 10000 },
+        "searchTimeoutMs": { "type": "integer", "minimum": 1, "maximum": 2147483647, "default": 10000 },
         "optional": { "type": "boolean", "default": false },
         "clickCount": { "type": "integer", "minimum": 1, "maximum": 10, "default": 1 },
-        "stepTimeoutMs": { "type": "integer", "minimum": 1, "default": 30000 }
+        "stepTimeoutMs": { "type": "integer", "minimum": 1, "maximum": 2147483647, "default": 30000 }
       }
     },
     "waitStep": {
@@ -43,8 +43,8 @@
       "required": ["type"],
       "properties": {
         "type": { "const": "wait" },
-        "durationMs": { "type": "integer", "minimum": 1, "default": 1000 },
-        "stepTimeoutMs": { "type": "integer", "minimum": 1, "default": 30000 }
+        "durationMs": { "type": "integer", "minimum": 1, "maximum": 2147483647, "default": 1000 },
+        "stepTimeoutMs": { "type": "integer", "minimum": 1, "maximum": 2147483647, "default": 30000 }
       }
     }
   }

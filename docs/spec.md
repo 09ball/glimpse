@@ -34,16 +34,18 @@ an invalid value is an error.
 |---|---|---|---|---|
 | `image` | image | yes | none | non-empty relative path, see [Asset paths](#asset-paths) |
 | `threshold` | image | no | `0.8` | number from 0 to 1; a match needs score >= threshold |
-| `searchTimeoutMs` | image | no | `10000` | integer >= 1; not greater than `stepTimeoutMs` |
+| `searchTimeoutMs` | image | no | `10000` | integer from 1 to 2147483647; not greater than `stepTimeoutMs` |
 | `optional` | image | no | `false` | boolean |
 | `clickCount` | image | no | `1` | integer from 1 to 10 |
-| `durationMs` | wait | no | `1000` | integer >= 1; not greater than `stepTimeoutMs` |
-| `stepTimeoutMs` | image, wait | no | `30000` | integer >= 1; total deadline for the step |
+| `durationMs` | wait | no | `1000` | integer from 1 to 2147483647; not greater than `stepTimeoutMs` |
+| `stepTimeoutMs` | image, wait | no | `30000` | integer from 1 to 2147483647; total deadline for the step |
 
 The schema describes each field and range. The loader also enforces the cross-field rule that
 `searchTimeoutMs` and `durationMs` must not exceed `stepTimeoutMs`. It compares the effective values,
 defaults included: `{"type":"wait","stepTimeoutMs":500}` is rejected because the default
 `durationMs` of 1000 exceeds 500. Integers must be written as integers (`1000`, not `1000.5`).
+The three time fields accept the inclusive Int32 range 1 to 2,147,483,647 (`2147483647` is valid,
+`2147483648` is an error).
 
 The loader reports every problem it finds, each with its location (for example `steps[2].threshold`).
 
@@ -58,7 +60,7 @@ Image paths are resolved beneath the directory that contains the flow file. They
 every platform. The loader rejects:
 
 - rooted or absolute paths, drive paths (`C:/x.png`) and UNC paths (`//server/share/x.png`);
-- backslashes, `:` anywhere, control characters, empty segments, and `.` or `..` segments;
+- backslashes, `:` anywhere, control characters (Unicode category Cc: U+0000-U+001F, U+007F-U+009F), empty segments, and `.` or `..` segments;
 - paths that normalize to a location outside the flow file's directory;
 - missing assets, and assets that are not regular files;
 - any existing symbolic link or reparse-point component between the flow directory and the asset.

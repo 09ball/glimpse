@@ -155,6 +155,27 @@ public class FlowLoaderTests
     }
 
     [Theory]
+    [InlineData("""{ "type": "image", "image": "a.png", "searchTimeoutMs": 1, "stepTimeoutMs": 1 }""")]
+    [InlineData("""{ "type": "image", "image": "a.png", "searchTimeoutMs": 2147483647, "stepTimeoutMs": 2147483647 }""")]
+    [InlineData("""{ "type": "wait", "durationMs": 1, "stepTimeoutMs": 1 }""")]
+    [InlineData("""{ "type": "wait", "durationMs": 2147483647, "stepTimeoutMs": 2147483647 }""")]
+    [InlineData("""{ "type": "wait", "stepTimeoutMs": 2147483647 }""")]
+    public void Time_fields_accept_the_inclusive_int32_range(string step)
+    {
+        Assert.Single(FlowLoader.Parse(Wrap(step)).Steps);
+    }
+
+    [Theory]
+    [InlineData("""{ "type": "image", "image": "a.png", "searchTimeoutMs": 2147483648 }""", "searchTimeoutMs")]
+    [InlineData("""{ "type": "image", "image": "a.png", "stepTimeoutMs": 2147483648 }""", "stepTimeoutMs")]
+    [InlineData("""{ "type": "wait", "durationMs": 2147483648 }""", "durationMs")]
+    [InlineData("""{ "type": "wait", "stepTimeoutMs": 2147483648 }""", "stepTimeoutMs")]
+    public void Time_fields_above_int32_maximum_are_rejected(string step, string field)
+    {
+        Assert.Contains(Errors(Wrap(step)), e => e.Contains($"steps[0].{field} must be an integer from 1 to 2147483647"));
+    }
+
+    [Theory]
     [InlineData("1")]
     [InlineData("\"true\"")]
     [InlineData("null")]
