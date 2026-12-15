@@ -117,6 +117,24 @@ rectangle. The defaults are owner-approved provisional settings, not finalized p
 matching and the scales 0.8, 0.9, 1.0, 1.1, 1.25. Grayscale is an unselected optimization candidate. No performance
 target has been set, and the synthetic benchmark results are not production-performance claims.
 
+## Android (ADB) capture and input
+
+The Android adapter (`Glimpse.Adapters.Android`, see [ADR 0004](adr/0004-android-adb-adapter.md)) implements
+`ICaptureSource` and `IInputController` for one device, through an already-running ADB server.
+
+- **Explicit device.** The host supplies a non-empty serial. Every operation addresses exactly that serial.
+  There is no auto-selection and no fallback. A missing, offline, unauthorized or otherwise unavailable device
+  fails the operation with a capture or input failure; reconnecting only ever means the same serial again.
+- **Capture.** `screencap -p` over a raw binary exec service, default display only. The PNG is validated
+  (at most 32 MiB, 8192 px per side, 32,000,000 pixels) and decoded to a packed `Bgr24` frame. Nothing is
+  written to disk. These capture limits are separate from the template limits above.
+- **Tap.** One `input tap x y` per `ClickAsync` call, at the integer point from the last captured frame.
+  Negative or out-of-bounds points are rejected, never clamped; so is a tap before any capture.
+- **Limitations.** Coordinates are not transformed: the display orientation and resolution must not change
+  between a capture and the tap. If a tap request fails or times out after it was sent, or the run is cancelled
+  while it is in flight, whether the tap happened is unknown; it is never retried. Each operation is also bounded
+  by an adapter-level 30 s safety timeout (not a Flow field).
+
 ## Safety
 
 Every run path keeps a working abort (a global hotkey, plus cancellation in the CLI) and a per-step

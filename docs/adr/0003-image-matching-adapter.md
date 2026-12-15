@@ -1,6 +1,6 @@
 # 0003. Image matching adapter and per-run template cache
 
-Status: proposed (M2, Phase 3), pending owner and reviewer acceptance. Matching defaults are owner-approved but provisional; see "Provisional defaults".
+Status: accepted (M2, Phase 3), accepted by the owner. Matching defaults are owner-approved but provisional; see "Provisional defaults".
 
 ## Context
 
