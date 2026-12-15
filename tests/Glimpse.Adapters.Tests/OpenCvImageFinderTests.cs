@@ -187,35 +187,69 @@ public sealed class OpenCvImageFinderTests : IDisposable
     // --- ties ---
 
     [Fact]
-    public void Identical_copies_resolve_to_topmost_then_leftmost()
+    public void Exact_score_ties_select_topmost_then_leftmost()
     {
+        // 3 columns x 3 rows, row-major.
+        float[] sameRow = [0.1f, 0.9f, 0.9f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f];
+        Assert.True(OpenCvImageFinder.TryBestOfResponse(sameRow, 3, out float s1, out int x1, out int y1));
+        Assert.Equal((0.9f, 1, 0), (s1, x1, y1));
+
+        float[] sameColumn = [0.1f, 0.2f, 0.3f, 0.9f, 0.4f, 0.5f, 0.9f, 0.6f, 0.7f];
+        Assert.True(OpenCvImageFinder.TryBestOfResponse(sameColumn, 3, out _, out int x2, out int y2));
+        Assert.Equal((0, 1), (x2, y2));
+
+        float[] diagonal = [0.1f, 0.2f, 0.9f, 0.3f, 0.4f, 0.5f, 0.9f, 0.6f, 0.7f];
+        Assert.True(OpenCvImageFinder.TryBestOfResponse(diagonal, 3, out _, out int x3, out int y3));
+        Assert.Equal((2, 0), (x3, y3));
+    }
+
+    [Fact]
+    public void A_one_float_step_higher_score_wins_over_an_earlier_cell()
+    {
+        float higher = MathF.BitIncrement(0.9f);
+        float[] values = [0.1f, 0.9f, 0.2f, 0.3f, 0.4f, higher, 0.5f, 0.6f, 0.9f];
+        Assert.True(OpenCvImageFinder.TryBestOfResponse(values, 3, out float score, out int x, out int y));
+        Assert.Equal(higher, score);
+        Assert.Equal((2, 1), (x, y));
+    }
+
+    [Fact]
+    public void Non_finite_scores_are_ignored_when_selecting()
+    {
+        float[] values = [float.NaN, float.PositiveInfinity, 0.5f, float.NegativeInfinity];
+        Assert.True(OpenCvImageFinder.TryBestOfResponse(values, 2, out float score, out int x, out int y));
+        Assert.Equal((0.5f, 0, 1), (score, x, y));
+
+        Assert.False(OpenCvImageFinder.TryBestOfResponse([float.NaN, float.PositiveInfinity], 2, out _, out _, out _));
+    }
+
+    [Fact]
+    public void Identical_copies_resolve_to_one_of_the_valid_copies()
+    {
+        // Native scores of identical copies are not guaranteed to be bit-identical, so either copy is valid.
         using var finder = new OpenCvImageFinder(new ImageMatchingOptions { Scales = [1.0] });
         BgrImage t = Scenes.Template();
 
         MatchEvaluation sameRow = Find(finder, Scenes.Bgr(Scenes.Scene((t, 200, 40), (t, 30, 40))), Target());
-        Assert.Equal(new MatchPoint(50, 55), sameRow.Result.Point);
+        Assert.Contains(sameRow.Result.Point, new MatchPoint?[] { new(50, 55), new(220, 55) });
 
         MatchEvaluation sameColumn = Find(finder, Scenes.Bgr(Scenes.Scene((t, 100, 150), (t, 100, 30))), Target());
-        Assert.Equal(new MatchPoint(120, 45), sameColumn.Result.Point);
+        Assert.Contains(sameColumn.Result.Point, new MatchPoint?[] { new(120, 45), new(120, 165) });
 
         MatchEvaluation diagonal = Find(finder, Scenes.Bgr(Scenes.Scene((t, 30, 150), (t, 200, 30))), Target());
-        Assert.Equal(new MatchPoint(220, 45), diagonal.Result.Point);
+        Assert.Contains(diagonal.Result.Point, new MatchPoint?[] { new(50, 165), new(220, 45) });
     }
 
     [Fact]
-    public void Tie_result_is_reproducible_across_finders_and_calls()
+    public void Unique_match_is_reproducible_across_finders_and_calls()
     {
-        BgrImage t = Scenes.Template();
-        Frame frame = Scenes.Bgr(Scenes.Scene((t, 30, 150), (t, 200, 30), (t, 90, 90)));
-        MatchPoint? first = null;
+        Frame frame = Scenes.Bgr(Scenes.Scene((Scenes.Template(), 90, 90)));
         for (int run = 0; run < 3; run++)
         {
             using var finder = new OpenCvImageFinder();
             for (int i = 0; i < 3; i++)
             {
-                MatchPoint? p = Find(finder, frame, Target()).Result.Point;
-                first ??= p;
-                Assert.Equal(first, p);
+                Assert.Equal(new MatchPoint(110, 105), Find(finder, frame, Target()).Result.Point);
             }
         }
     }

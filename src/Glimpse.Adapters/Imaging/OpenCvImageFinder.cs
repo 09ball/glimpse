@@ -215,13 +215,18 @@ public sealed class OpenCvImageFinder : IFinder, IDisposable
     }
 
     /// <summary>First (topmost, then leftmost) position of the highest finite score. False when no score is finite.</summary>
-    private static bool TryBestOfResponse(Mat response, out float score, out int x, out int y)
+    private static bool TryBestOfResponse(Mat response, out float score, out int x, out int y) =>
+        TryBestOfResponse(response.AsSpan<float>(), response.Cols, out score, out x, out y);
+
+    /// <summary>
+    /// Selects over a row-major response of <paramref name="cols"/> columns. Only a strictly greater finite score
+    /// replaces the current best, so exact ties keep the earliest (topmost, then leftmost) cell.
+    /// </summary>
+    internal static bool TryBestOfResponse(ReadOnlySpan<float> values, int cols, out float score, out int x, out int y)
     {
         score = float.NegativeInfinity;
         x = y = 0;
         bool any = false;
-        int cols = response.Cols;
-        ReadOnlySpan<float> values = response.AsSpan<float>();
         for (int i = 0; i < values.Length; i++)
         {
             float v = values[i];
