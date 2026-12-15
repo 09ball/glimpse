@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AdvancedSharpAdbClient" Version="3.7.17" />
     <PackageReference Include="OpenCvSharp4" Version="4.14.0.20261127" />
     <PackageReference Include="OpenCvSharp4.official.runtime.linux-x64.slim" Version="4.14.0.20261127" />
     <PackageReference Include="OpenCvSharp4.runtime.win.slim" Version="4.14.0.20261127" />
