@@ -28,8 +28,6 @@ public sealed class AdbDeviceSession : IDisposable
     private (int Width, int Height)? _bounds;
     private bool _disposed;
 
-    /// <summary>Connects (per operation) to the ADB server at <paramref name="adbServerEndPoint"/>, by default 127.0.0.1:5037.</summary>
-    /// <param name="serial">The exact device serial the host supplies. Required.</param>
     public AdbDeviceSession(string serial, EndPoint? adbServerEndPoint = null, AdbSessionOptions? options = null)
         : this(serial, new AdvancedAdbTransport(adbServerEndPoint ?? new IPEndPoint(IPAddress.Loopback, 5037)), options)
     {
@@ -44,13 +42,10 @@ public sealed class AdbDeviceSession : IDisposable
         _transport = transport;
     }
 
-    /// <summary>The exact device serial every operation addresses.</summary>
     public string Serial { get; }
 
-    /// <summary>The capture source for this session.</summary>
     public ICaptureSource CaptureSource => new AdbCaptureSource(this);
 
-    /// <summary>The input controller for this session.</summary>
     public IInputController InputController => new AdbInputController(this);
 
     public void Dispose() => _disposed = true;
@@ -277,7 +272,6 @@ public sealed class AdbDeviceSession : IDisposable
     }
 }
 
-/// <summary>Captures the default display of one ADB device as a packed BGR frame.</summary>
 public sealed class AdbCaptureSource(AdbDeviceSession session) : ICaptureSource
 {
     public ValueTask<Frame> CaptureAsync(CancellationToken cancellationToken) => session.CaptureAsync(cancellationToken);

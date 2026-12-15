@@ -41,7 +41,6 @@ internal sealed class ManualTimeProvider : TimeProvider
         return timer;
     }
 
-    /// <summary>Moves the clock forward, firing every timer that becomes due, in due-time order.</summary>
     public void Advance(TimeSpan delta)
     {
         DateTimeOffset target;

@@ -10,7 +10,6 @@ namespace Glimpse.Core.Flows;
 /// </remarks>
 public static class FlowAssetPaths
 {
-    /// <summary>Checks the path text only, without touching the file system. Returns an error or null.</summary>
     public static string? ValidateSyntax(string? relativePath)
     {
         if (string.IsNullOrWhiteSpace(relativePath))
@@ -66,7 +65,6 @@ public static class FlowAssetPaths
     /// Resolves <paramref name="relativePath"/> beneath <paramref name="baseDirectory"/> and checks that the
     /// asset exists as a regular file with no symlink or reparse-point components.
     /// </summary>
-    /// <returns>The full path, or null with <paramref name="error"/> set.</returns>
     public static string? TryResolve(string baseDirectory, string? relativePath, out string? error)
     {
         error = ValidateSyntax(relativePath);

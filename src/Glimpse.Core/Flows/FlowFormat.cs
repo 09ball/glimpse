@@ -1,9 +1,7 @@
 namespace Glimpse.Core.Flows;
 
-/// <summary>Flow file format constants.</summary>
 public static class FlowFormat
 {
-    /// <summary>The only flow format version this build can load.</summary>
     public const int CurrentVersion = 1;
 }
 

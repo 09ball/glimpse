@@ -5,7 +5,6 @@ using OpenCvSharp;
 
 namespace Glimpse.Adapters.Tests;
 
-/// <summary>Template file reading, PNG decoding and the limits, end to end through the cache.</summary>
 public sealed class TemplateLoadingTests : IDisposable
 {
     private readonly TempDir _dir = new();
@@ -141,8 +140,6 @@ public sealed class TemplateLoadingTests : IDisposable
         Assert.Contains("signature", Rejected("not a png"u8.ToArray()).Message);
         Rejected([]);
     }
-
-    // --- resource boundaries ---
 
     [Fact]
     public void Template_of_exactly_eight_mib_loads_and_one_byte_more_is_rejected_before_decoding()

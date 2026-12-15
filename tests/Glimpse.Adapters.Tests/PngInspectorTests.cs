@@ -12,7 +12,6 @@ public sealed class PngInspectorTests
     private static TemplateException Rejects(byte[] png) =>
         Assert.Throws<TemplateException>(() => PngInspector.Inspect(png));
 
-    /// <summary>A structurally valid PNG whose pixel data is junk: enough for the header-level preflight.</summary>
     private static byte[] HeaderOnly(uint w, uint h, byte depth = 8, byte color = 2, params byte[][] extra) =>
         PngBuilder.Assemble([PngBuilder.Ihdr(w, h, depth, color), .. extra, PngBuilder.Chunk("IDAT", new byte[] { 1, 2, 3 }), PngBuilder.Iend()]);
 
@@ -151,7 +150,6 @@ public sealed class PngInspectorTests
         Assert.Contains("larger", Rejects(over).Message);
     }
 
-    /// <summary>Inserts a tEXt chunk before IEND so the total length is exactly <paramref name="size"/>.</summary>
     internal static byte[] PadTo(byte[] png, int size)
     {
         int iendStart = png.Length - 12;

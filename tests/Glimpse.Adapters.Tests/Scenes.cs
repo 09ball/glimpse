@@ -15,7 +15,6 @@ internal static class Scenes
 
     public static byte[] TemplatePng() => PngBuilder.EncodeRgb(Template());
 
-    /// <summary>A background with the given images pasted in.</summary>
     public static BgrImage Scene(params (BgrImage Image, int X, int Y)[] items)
     {
         BgrImage scene = SyntheticImages.Background(99, FrameWidth, FrameHeight);

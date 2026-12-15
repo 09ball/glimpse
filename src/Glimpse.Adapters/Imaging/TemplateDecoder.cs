@@ -2,13 +2,10 @@ using OpenCvSharp;
 
 namespace Glimpse.Adapters.Imaging;
 
-/// <summary>Decodes a preflighted PNG snapshot into an opaque, 8-bit, BGR or gray <see cref="Mat"/>.</summary>
 internal static class TemplateDecoder
 {
-    /// <summary>Channels of the canonical cached representation.</summary>
     public static int Channels(bool grayscale) => grayscale ? 1 : 3;
 
-    /// <exception cref="TemplateException">The decoder failed, the image is not opaque or the size disagrees with IHDR.</exception>
     public static Mat Decode(byte[] snapshot, PngInfo info, bool grayscale)
     {
         // The EXIF orientation flag must not rotate the image away from the size the header declared.

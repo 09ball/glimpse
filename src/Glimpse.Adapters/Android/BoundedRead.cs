@@ -1,6 +1,5 @@
 namespace Glimpse.Adapters.Android;
 
-/// <summary>Reads an exec stream to its end into a buffer that never exceeds a limit plus one sentinel byte.</summary>
 internal static class BoundedRead
 {
     /// <summary>

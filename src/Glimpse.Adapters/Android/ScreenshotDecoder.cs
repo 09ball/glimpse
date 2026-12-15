@@ -3,13 +3,10 @@ using OpenCvSharp;
 
 namespace Glimpse.Adapters.Android;
 
-/// <summary>Turns a preflighted screenshot snapshot into a packed <see cref="FramePixelFormat.Bgr24"/> frame.</summary>
 internal static class ScreenshotDecoder
 {
-    /// <summary>Largest frame buffer: <see cref="ScreenshotLimits.MaxPixels"/> * 3 bytes.</summary>
     public const long MaxFrameBytes = ScreenshotLimits.MaxPixels * 3;
 
-    /// <exception cref="AdbDeviceException">The PNG is malformed or decodes to something other than declared.</exception>
     public static Frame Decode(byte[] snapshot, int width, int height)
     {
         // Bounds first, so the arithmetic below cannot overflow: at most 8192 * 3 * 8192 bytes before the pixel cap.

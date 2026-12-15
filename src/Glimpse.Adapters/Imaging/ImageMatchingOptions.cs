@@ -9,28 +9,21 @@ namespace Glimpse.Adapters.Imaging;
 /// </summary>
 public sealed record ImageMatchingOptions
 {
-    /// <summary>Largest encoded PNG that is read: 8 MiB.</summary>
     public const int MaxEncodedBytes = 8 * 1024 * 1024;
 
-    /// <summary>Largest template width or height.</summary>
     public const int MaxDimension = 4096;
 
-    /// <summary>Largest decoded template, in pixels (8 megapixels = 8,000,000).</summary>
     public const long MaxPixels = 8_000_000;
 
-    /// <summary>Per-run cache limit for decoded templates: 256 MiB.</summary>
     public const long DefaultCacheLimitBytes = 256L * 1024 * 1024;
 
-    /// <summary>Provisional template scale grid. Not final; see the type remarks.</summary>
     public static readonly IReadOnlyList<double> ProvisionalScales = [0.8, 0.9, 1.0, 1.1, 1.25];
 
-    /// <summary>Bytes of decoded template data one finder may retain.</summary>
     public long CacheLimitBytes { get; init; } = DefaultCacheLimitBytes;
 
     /// <summary>Template scales to try. Each must be finite and positive. PROVISIONAL default.</summary>
     public IReadOnlyList<double> Scales { get; init; } = ProvisionalScales;
 
-    /// <summary>Match in grayscale (one channel) instead of colour (BGR). PROVISIONAL default: colour.</summary>
     public bool Grayscale { get; init; }
 
     internal void Validate()

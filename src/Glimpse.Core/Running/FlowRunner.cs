@@ -172,7 +172,6 @@ public sealed class FlowRunner : IFlowRunner
         }
     }
 
-    /// <summary>Hands out one caller-owned finder.</summary>
     private sealed class BorrowedFinderFactory(IFinder finder) : IFinderFactory
     {
         public IFinder Create() => finder;
@@ -196,7 +195,6 @@ public sealed class FlowRunner : IFlowRunner
         }
     }
 
-    /// <summary>Per-step cancellation state: the caller's token plus the step deadline.</summary>
     private sealed class StepContext : IDisposable
     {
         private readonly CancellationToken _external;
@@ -213,7 +211,6 @@ public sealed class FlowRunner : IFlowRunner
 
         public int Index { get; }
 
-        /// <summary>Cancelled by the caller or by the step deadline.</summary>
         public CancellationTokenSource Step => _step;
 
         public StepResult Completed() => new(Index, StepOutcome.Completed);

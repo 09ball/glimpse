@@ -4,7 +4,6 @@ using OpenCvSharp;
 
 namespace Glimpse.Adapters.Imaging;
 
-/// <summary>The best candidate of one search. Confidence and scale stay internal; <see cref="FindResult"/> is unchanged.</summary>
 internal readonly record struct MatchEvaluation(FindResult Result, double Score, double Scale, int X, int Y, int Width, int Height);
 
 /// <summary>
@@ -36,10 +35,8 @@ public sealed class OpenCvImageFinder : IFinder, IDisposable
         _cache = new TemplateCache(_options.CacheLimitBytes, _options.Grayscale, decoder);
     }
 
-    /// <summary>Test hook: runs right after each native template-matching call returns.</summary>
     internal Action? AfterNativeMatch { get; set; }
 
-    /// <summary>Test hook: runs right before each native template-matching call.</summary>
     internal Action? BeforeNativeMatch { get; set; }
 
     internal TemplateCache Cache => _cache;
@@ -306,7 +303,6 @@ public sealed class OpenCvImageFinder : IFinder, IDisposable
     }
 }
 
-/// <summary>Creates one <see cref="OpenCvImageFinder"/> per run. Construction does no decoding and loads no native code.</summary>
 public sealed class OpenCvImageFinderFactory(ImageMatchingOptions? options = null) : IFinderFactory
 {
     public IFinder Create() => new OpenCvImageFinder(options);

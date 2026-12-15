@@ -21,8 +21,6 @@ public sealed class OpenCvImageFinderTests : IDisposable
     private static MatchEvaluation Find(OpenCvImageFinder finder, Frame frame, ImageTarget target, CancellationToken ct = default) =>
         finder.Evaluate(frame, target, ct);
 
-    // --- exact matches and translations ---
-
     [Theory]
     [InlineData(0, 0)]
     [InlineData(100, 80)]
@@ -63,8 +61,6 @@ public sealed class OpenCvImageFinderTests : IDisposable
         MatchEvaluation b = Find(finder, frame, Target());
         Assert.Equal(a, b);
     }
-
-    // --- scale ---
 
     [Theory]
     [InlineData(0.8, 32, 24)]
@@ -129,8 +125,6 @@ public sealed class OpenCvImageFinderTests : IDisposable
         Assert.Equal(FindResult.NoMatch, Find(finder, Scenes.Bgr(tiny), Target()).Result);
     }
 
-    // --- negatives, thresholds ---
-
     [Fact]
     public void Frame_without_the_template_is_no_match_not_an_error()
     {
@@ -144,7 +138,7 @@ public sealed class OpenCvImageFinderTests : IDisposable
     public void Distractors_are_not_matched()
     {
         using var finder = new OpenCvImageFinder();
-        BgrImage other = SyntheticImages.Pattern(Scenes.TemplateSeed + 1, 40, 30); // same size, different content
+        BgrImage other = SyntheticImages.Pattern(Scenes.TemplateSeed + 1, 40, 30);
         BgrImage inverted = Scenes.Template();
         for (int i = 0; i < inverted.Pixels.Length; i++)
         {
@@ -183,8 +177,6 @@ public sealed class OpenCvImageFinderTests : IDisposable
         using var finder = new OpenCvImageFinder();
         Assert.Throws<ArgumentOutOfRangeException>(() => Find(finder, Scenes.Bgr(Scenes.Scene()), Target(threshold)));
     }
-
-    // --- ties ---
 
     [Fact]
     public void Exact_score_ties_select_topmost_then_leftmost()
@@ -253,8 +245,6 @@ public sealed class OpenCvImageFinderTests : IDisposable
             }
         }
     }
-
-    // --- frame formats ---
 
     [Fact]
     public void Every_colour_format_and_row_padding_give_the_same_result()
@@ -325,8 +315,6 @@ public sealed class OpenCvImageFinderTests : IDisposable
         Assert.Equal(new MatchPoint(131, 92), Find(finder, padded, Target()).Result.Point);
     }
 
-    // --- cache behaviour at the finder level ---
-
     [Fact]
     public void Template_is_decoded_once_across_many_attempts()
     {
@@ -385,8 +373,6 @@ public sealed class OpenCvImageFinderTests : IDisposable
         Assert.All(mats, m => Assert.True(m.IsDisposed));
         Assert.Throws<ObjectDisposedException>(() => Find(finder, Scenes.Bgr(Scenes.Scene()), Target()));
     }
-
-    // --- cancellation ---
 
     [Fact]
     public void Cancellation_before_the_call_does_no_work()

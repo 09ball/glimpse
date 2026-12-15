@@ -135,6 +135,36 @@ The Android adapter (`Glimpse.Adapters.Android`, see [ADR 0004](adr/0004-android
   while it is in flight, whether the tap happened is unknown; it is never retried. Each operation is also bounded
   by an adapter-level 30 s safety timeout (not a Flow field).
 
+## Windows desktop capture and input
+
+The Windows adapter (`Glimpse.Adapters.Windows`, see [ADR 0005](adr/0005-windows-desktop-adapter.md)) implements
+`ICaptureSource` and `IInputController` for the primary monitor of a Windows x64 desktop. Phase 5 status: implemented
+and covered by fake-native tests; real-desktop support is not claimed until the validation below has been run.
+
+- **Scope.** Primary monitor only, in physical pixels, captured with GDI (`BitBlt`, `SRCCOPY | CAPTUREBLT`) and
+  converted to a packed `Bgr24` frame. No virtual-screen or multi-monitor capture, window capture, keyboard input,
+  OCR or UI-tree access. Capture is limited to 8192 pixels per side and 16,000,000 pixels.
+- **Click.** One left click per `ClickAsync` call at the integer point from the last successful capture. The point must
+  lie inside that capture; it is never clamped. The primary monitor rectangle is queried again and must match the
+  captured one on all four edges. The cursor is moved with `SetCursorPos` and read back before the button events are
+  sent in a single `SendInput` call. A click is never retried. If only part of the click was delivered, the adapter
+  sends one button release and reports the outcome; if the release cannot be confirmed, mouse input is disabled for
+  the session.
+- **DPI.** The adapter's worker thread sets per-monitor DPI awareness v2 for that thread only and restores the
+  previous context on exit. Process-wide DPI settings are never changed, and there is no fallback when v2 is
+  unavailable.
+- **Cancellation.** Queued work is cancelled before any native call. A native call that has started cannot be
+  interrupted and completes with its real outcome.
+- **Limitations.** Monitor bounds do not prove monitor identity. The display configuration or scale can change after
+  the geometry is checked, and the cursor can move after it is verified. UI Privilege Isolation and secure or locked
+  desktops can prevent input. One session holds one snapshot, so concurrent flows on a session cannot tell which
+  frame a click belongs to.
+- **Validation.** CI builds and tests the adapter on Windows x64 with fakes only, which does not prove interactive
+  desktop support. Support for Windows 11 x64 requires a separate, explicitly authorized run on a neutral test surface
+  at 100%, 125% and 150% display scaling covering primary capture, physical bounds, pixel conversion, point mapping,
+  cursor verification, a benign click, exclusion of a secondary monitor, and the geometry and scale race. End-to-end
+  runner abort on the desktop target is not part of this phase.
+
 ## Safety
 
 Every run path keeps a working abort (a global hotkey, plus cancellation in the CLI) and a per-step
@@ -144,4 +174,5 @@ timeout. Tests use fake capture and input sources; they never drive the real des
 
 Development and CI run on Linux. `Glimpse.Core` and its tests build and pass there. `Glimpse.App`
 (Avalonia) compiles on Linux; that is not a claim that capture or input works on Linux. Windows-specific
-capture and input will sit behind interfaces in later milestones.
+capture and input sit behind the `ICaptureSource` and `IInputController` interfaces; the Windows adapter is
+described above and builds and tests on Linux with fakes.

@@ -24,7 +24,6 @@ internal sealed class SplitMix64(ulong seed)
     public double NextDouble() => (Next() >> 11) * (1.0 / (1UL << 53));
 }
 
-/// <summary>A BGR (3 bytes per pixel, tightly packed) raster.</summary>
 internal sealed class BgrImage(int width, int height)
 {
     public int Width { get; } = width;
@@ -109,7 +108,6 @@ internal static class SyntheticImages
         return image;
     }
 
-    /// <summary>Blocky random background: every <paramref name="cell"/>-pixel square has its own random colour.</summary>
     public static BgrImage Background(ulong seed, int width, int height, int cell = 8)
     {
         var rng = new SplitMix64(seed);
@@ -150,7 +148,6 @@ internal static class SyntheticImages
     }
 }
 
-/// <summary>Builds PNG files, including deliberately malformed ones for tests.</summary>
 internal static class PngBuilder
 {
     private static readonly byte[] Signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
@@ -205,7 +202,6 @@ internal static class PngBuilder
 
     public static byte[] Iend() => Chunk("IEND", []);
 
-    /// <summary>An 8-bit RGB PNG of a BGR image.</summary>
     public static byte[] EncodeRgb(BgrImage image, params byte[][] extraChunksBeforeIdat) =>
         Encode(image.Width, image.Height, 8, 2, ToRows(image.Pixels, image.Width, image.Height, 3, (dst, src) =>
         {
