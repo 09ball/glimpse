@@ -12,14 +12,31 @@ public sealed class FlowRunner : IFlowRunner
     public static readonly TimeSpan SearchRetryInterval = TimeSpan.FromMilliseconds(150);
 
     private readonly ICaptureSource _capture;
-    private readonly IFinder _finder;
+    private readonly IFinderFactory _finders;
+    private readonly bool _ownsFinders;
     private readonly IInputController _input;
     private readonly TimeProvider _time;
 
+    /// <summary>Uses a caller-owned finder. The runner never disposes it.</summary>
     public FlowRunner(ICaptureSource capture, IFinder finder, IInputController input, TimeProvider? timeProvider = null)
+        : this(capture, new BorrowedFinderFactory(finder), ownsFinders: false, input, timeProvider)
+    {
+    }
+
+    /// <summary>
+    /// Creates one finder per <see cref="RunAsync"/> call, lazily at the first image step, and disposes it
+    /// when the run ends.
+    /// </summary>
+    public FlowRunner(ICaptureSource capture, IFinderFactory finderFactory, IInputController input, TimeProvider? timeProvider = null)
+        : this(capture, finderFactory, ownsFinders: true, input, timeProvider)
+    {
+    }
+
+    private FlowRunner(ICaptureSource capture, IFinderFactory finders, bool ownsFinders, IInputController input, TimeProvider? timeProvider)
     {
         _capture = capture;
-        _finder = finder;
+        _finders = finders;
+        _ownsFinders = ownsFinders;
         _input = input;
         _time = timeProvider ?? TimeProvider.System;
     }
@@ -27,11 +44,12 @@ public sealed class FlowRunner : IFlowRunner
     public async Task<FlowRunResult> RunAsync(Flow flow, string flowDirectory, CancellationToken cancellationToken)
     {
         var results = new List<StepResult>();
+        using var finder = new RunFinder(_finders, _ownsFinders);
         for (int i = 0; i < flow.Steps.Count; i++)
         {
             StepResult result = cancellationToken.IsCancellationRequested
                 ? new StepResult(i, StepOutcome.Cancelled)
-                : await RunStepAsync(i, flow.Steps[i], flowDirectory, cancellationToken).ConfigureAwait(false);
+                : await RunStepAsync(i, flow.Steps[i], flowDirectory, finder, cancellationToken).ConfigureAwait(false);
             results.Add(result);
 
             if (result.Outcome == StepOutcome.Failed)
@@ -48,14 +66,14 @@ public sealed class FlowRunner : IFlowRunner
         return new FlowRunResult(FlowRunStatus.Completed, results);
     }
 
-    private Task<StepResult> RunStepAsync(int index, FlowStep step, string flowDirectory, CancellationToken external)
+    private Task<StepResult> RunStepAsync(int index, FlowStep step, string flowDirectory, RunFinder finder, CancellationToken external)
     {
         var deadline = new CancellationTokenSource(TimeSpan.FromMilliseconds(step.StepTimeoutMs), _time);
         var ctx = new StepContext(index, external, deadline);
         return step switch
         {
             WaitStep wait => RunWaitAsync(ctx, wait),
-            ImageStep image => RunImageAsync(ctx, image, flowDirectory),
+            ImageStep image => RunImageAsync(ctx, image, flowDirectory, finder),
             _ => throw new NotSupportedException($"Unknown step type {step.GetType().Name}."),
         };
     }
@@ -76,7 +94,7 @@ public sealed class FlowRunner : IFlowRunner
         }
     }
 
-    private async Task<StepResult> RunImageAsync(StepContext ctx, ImageStep step, string flowDirectory)
+    private async Task<StepResult> RunImageAsync(StepContext ctx, ImageStep step, string flowDirectory, RunFinder finder)
     {
         using (ctx)
         {
@@ -100,7 +118,7 @@ public sealed class FlowRunner : IFlowRunner
                     Frame frame = await _capture.CaptureAsync(search.Token).ConfigureAwait(false);
 
                     stage = StepFailureKind.FinderFailed;
-                    FindResult found = await _finder.FindAsync(frame, target, search.Token).ConfigureAwait(false);
+                    FindResult found = await finder.Get().FindAsync(frame, target, search.Token).ConfigureAwait(false);
                     if (found.Point is { } match)
                     {
                         point = match;
@@ -151,6 +169,30 @@ public sealed class FlowRunner : IFlowRunner
             }
 
             return ctx.Completed();
+        }
+    }
+
+    /// <summary>Hands out one caller-owned finder.</summary>
+    private sealed class BorrowedFinderFactory(IFinder finder) : IFinderFactory
+    {
+        public IFinder Create() => finder;
+    }
+
+    /// <summary>Lazily creates the run's finder and disposes it with the run if the runner owns it.</summary>
+    private sealed class RunFinder(IFinderFactory factory, bool owns) : IDisposable
+    {
+        private IFinder? _finder;
+
+        public IFinder Get() => _finder ??= factory.Create();
+
+        public void Dispose()
+        {
+            if (owns && _finder is IDisposable disposable)
+            {
+                disposable.Dispose();
+            }
+
+            _finder = null;
         }
     }
 
