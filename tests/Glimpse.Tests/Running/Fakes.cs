@@ -18,7 +18,7 @@ internal sealed class FakeCapture(ManualTimeProvider time) : ICaptureSource
             await Hook(Count, cancellationToken);
         }
 
-        return Frame.CreatePacked(1, 1, FramePixelFormat.Bgr24, new byte[3]);
+        return new Frame(1, 1, new byte[4]);
     }
 }
 

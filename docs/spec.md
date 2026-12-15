@@ -93,30 +93,6 @@ These describe M2 and later. M1 has no runner, capture, input or finders.
 - A wait runs for `durationMs` and can be cancelled.
 - Timing is plain and deterministic. Glimpse adds no randomized or humanized timing or movement.
 
-## Image matching
-
-The OpenCV image finder (`Glimpse.Adapters`, see [ADR 0003](adr/0003-image-matching-adapter.md)) implements
-`IFinder`. It is selected through `IFinderFactory`: one finder per run, created at the first image search and
-disposed when the run ends.
-
-**Frames.** A `Frame` has a width, height, pixel format (`Gray8`, `Rgb24`, `Bgr24`, `Rgba32`, `Bgra32`), a row
-stride in bytes and the pixel bytes. Dimensions must be positive, the stride at least the row size, and the
-payload at least `stride * (height - 1) + rowBytes`. The memory must not change during `FindAsync`. Frames with a
-non-opaque alpha byte are rejected.
-
-**Templates.** Image files are PNG only: at most 8 MiB, at most 4096 pixels on a side, at most 8,000,000 pixels.
-Animated PNG, PNGs with a `tRNS` chunk and PNGs with non-opaque alpha are rejected, as are truncated or corrupt
-files. An invalid template or frame is a finder failure, not a no-match. Decoded templates are cached per run
-(256 MiB cap). If a template would exceed the cap the step fails with a finder failure; it is never skipped,
-evicted or matched without the cache.
-
-**Matching.** Normalized cross-correlation (`TM_CCOEFF_NORMED`) over a scale grid. A match needs a finite score
-greater than or equal to `threshold`. The best score wins; exact ties go to the scale closest to 1, then the smaller
-scale, then the topmost, then the leftmost match. The reported point is the centre of the matched, resized template
-rectangle. The defaults are owner-approved provisional settings, not finalized production settings: colour (BGR)
-matching and the scales 0.8, 0.9, 1.0, 1.1, 1.25. Grayscale is an unselected optimization candidate. No performance
-target has been set, and the synthetic benchmark results are not production-performance claims.
-
 ## Safety
 
 Every run path keeps a working abort (a global hotkey, plus cancellation in the CLI) and a per-step
