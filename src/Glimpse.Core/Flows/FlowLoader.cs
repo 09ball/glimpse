@@ -268,7 +268,7 @@ public static class FlowLoader
 
         if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out int number) || number < min || number > max)
         {
-            string range = max == int.MaxValue ? $"at least {min}" : $"from {min} to {max}";
+            string range = $"from {min} to {max}";
             errors.Add($"{path}.{name} must be an integer {range}");
             return null;
         }

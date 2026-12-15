@@ -20,7 +20,7 @@ public static class FlowAssetPaths
 
         foreach (char c in relativePath)
         {
-            if (c < ' ')
+            if (char.IsControl(c))
             {
                 return "path contains a control character";
             }
@@ -75,13 +75,16 @@ public static class FlowAssetPaths
             return null;
         }
 
+        // TrimEndingDirectorySeparator leaves a filesystem root ("/" or "C:\") intact.
         string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(baseDirectory));
         string full = Path.GetFullPath(relativePath!, root);
 
         StringComparison comparison = OperatingSystem.IsWindows()
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
-        if (!full.StartsWith(root + Path.DirectorySeparatorChar, comparison))
+        // A filesystem root ("/" or "C:\") already ends in a separator; do not add a second one.
+        string prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
+        if (!full.StartsWith(prefix, comparison))
         {
             error = "path resolves outside the flow file's directory";
             return null;

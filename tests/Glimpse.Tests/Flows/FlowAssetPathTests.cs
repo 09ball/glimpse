@@ -10,6 +10,9 @@ public class FlowAssetPathTests
     [InlineData("deep/er/path/a b.png")]
     [InlineData("..a.png")]
     [InlineData("a..png")]
+    [InlineData("a b.png")]
+    [InlineData("a\u00a0b.png")]
+    [InlineData("\u00e9\u65e5\u672c.png")]
     public void Valid_syntax_is_accepted(string path)
     {
         Assert.Null(FlowAssetPaths.ValidateSyntax(path));
@@ -37,6 +40,10 @@ public class FlowAssetPathTests
     [InlineData("   ", "empty")]
     [InlineData("a\0b.png", "control")]
     [InlineData("a\nb.png", "control")]
+    [InlineData("a\u001fb.png", "control")]
+    [InlineData("a\u007fb.png", "control")]
+    [InlineData("a\u0080b.png", "control")]
+    [InlineData("a\u009fb.png", "control")]
     public void Unsafe_syntax_is_rejected(string path, string expected)
     {
         string? error = FlowAssetPaths.ValidateSyntax(path);
@@ -61,6 +68,19 @@ public class FlowAssetPathTests
 
         Assert.Null(error);
         Assert.Equal(expected, full);
+    }
+
+    [Fact]
+    public void Asset_resolves_when_the_base_directory_is_the_filesystem_root()
+    {
+        using var dir = new TempDirectory();
+        string volumeRoot = Path.GetPathRoot(Path.GetFullPath(dir.Path))!;
+        string relative = Path.GetRelativePath(volumeRoot, dir.WriteFile("images/a.png")).Replace('\\', '/');
+
+        string? full = FlowAssetPaths.TryResolve(volumeRoot, relative, out string? error);
+
+        Assert.Null(error);
+        Assert.Equal(Path.Combine(dir.Path, "images", "a.png"), full);
     }
 
     [Fact]

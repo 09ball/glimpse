@@ -68,6 +68,18 @@ public class FlowSchemaTests
         Assert.Equal(1, image.GetProperty("searchTimeoutMs").GetProperty("minimum").GetInt32());
         Assert.Equal(1, image.GetProperty("stepTimeoutMs").GetProperty("minimum").GetInt32());
         Assert.Equal(1, WaitProps(LoadSchema()).GetProperty("durationMs").GetProperty("minimum").GetInt32());
+
+        JsonElement wait = WaitProps(LoadSchema());
+        foreach (JsonElement field in new[]
+        {
+            image.GetProperty("searchTimeoutMs"),
+            image.GetProperty("stepTimeoutMs"),
+            wait.GetProperty("durationMs"),
+            wait.GetProperty("stepTimeoutMs"),
+        })
+        {
+            Assert.Equal(int.MaxValue, field.GetProperty("maximum").GetInt32());
+        }
     }
 
     [Fact]
@@ -137,6 +149,8 @@ public class FlowSchemaTests
         AssertRow("durationMs", FlowDefaults.WaitDurationMs.ToString(CultureInfo.InvariantCulture));
         AssertRow("stepTimeoutMs", FlowDefaults.StepTimeoutMs.ToString(CultureInfo.InvariantCulture));
         Assert.Contains("integer from 1 to 10", spec);
+        Assert.Contains($"integer from 1 to {int.MaxValue}", spec);
+        Assert.Contains("2,147,483,647", spec);
         Assert.Contains("number from 0 to 1", spec);
     }
 }
