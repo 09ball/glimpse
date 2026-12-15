@@ -101,8 +101,6 @@ internal static class Program
         return 0;
     }
 
-    // --- corpus ---
-
     private sealed record Corpus(List<Fixture> Fixtures, List<(string Path, int W, int H)> Templates, string Hash);
 
     private static Corpus BuildCorpus(Options o, string dir)
@@ -153,7 +151,6 @@ internal static class Program
                     taken.Add((x, y, rw, rh));
                 }
 
-                // Distractors: same size as the resized template but different content.
                 for (int d = 0; d < 3; d++)
                 {
                     BgrImage distractor = SyntheticImages.Pattern(rng.Next(), rw, rh);
@@ -181,8 +178,6 @@ internal static class Program
 
         return new Corpus(fixtures, templates, hash.ToString("x16"));
     }
-
-    // --- measurements ---
 
     private static object RunConfig(Config config, Corpus corpus, Options o)
     {
@@ -305,8 +300,6 @@ internal static class Program
         double P(double q) => s[Math.Clamp((int)Math.Ceiling(q * s.Length) - 1, 0, s.Length - 1)]; // nearest rank
         return new { count = s.Length, p50 = P(0.50), p95 = P(0.95), p99 = P(0.99), max = s[^1], mean = s.Average() };
     }
-
-    // --- provenance ---
 
     private static object Source(Options o) => new
     {

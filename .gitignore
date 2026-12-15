@@ -6,7 +6,6 @@ CLAUDE.md
 HANDOFF.md
 ROADMAP.md
 
-# .NET build output
 bin/
 obj/
 publish/
@@ -15,12 +14,10 @@ TestResults/
 *.user
 *.suo
 
-# IDEs
 .vs/
 .vscode/
 .idea/
 
-# OS
 .DS_Store
 Thumbs.db
 *:Zone.Identifier

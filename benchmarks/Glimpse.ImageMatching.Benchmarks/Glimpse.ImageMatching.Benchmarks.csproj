@@ -13,7 +13,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The synthetic image generator is shared with the adapter tests, so both use the same corpus. -->
     <Compile Include="..\..\tests\Glimpse.Adapters.Tests\Synthetic\SyntheticImages.cs" Link="Synthetic\SyntheticImages.cs" />
   </ItemGroup>
 
