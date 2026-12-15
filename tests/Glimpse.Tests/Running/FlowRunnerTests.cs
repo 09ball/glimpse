@@ -51,8 +51,6 @@ public sealed class FlowRunnerTests : IDisposable
 
     private static TimeSpan Ms(int ms) => TimeSpan.FromMilliseconds(ms);
 
-    // --- normal execution ---
-
     [Fact]
     public async Task Empty_flow_completes()
     {
@@ -120,8 +118,6 @@ public sealed class FlowRunnerTests : IDisposable
         Assert.Empty(_input.Clicks);
     }
 
-    // --- retry cadence ---
-
     [Fact]
     public async Task No_match_retries_at_a_fixed_150_ms_cadence()
     {
@@ -144,8 +140,6 @@ public sealed class FlowRunnerTests : IDisposable
 
         Assert.Equal(_capture.Count, _finder.Count);
     }
-
-    // --- deadlines ---
 
     [Fact]
     public async Task Search_deadline_fails_a_required_step_after_the_attempts_that_fit()
@@ -209,8 +203,6 @@ public sealed class FlowRunnerTests : IDisposable
         Assert.Equal(Ms(1_600), _time.Elapsed);
     }
 
-    // --- optional ---
-
     [Fact]
     public async Task Optional_step_is_skipped_when_the_search_times_out_and_the_flow_continues()
     {
@@ -272,8 +264,6 @@ public sealed class FlowRunnerTests : IDisposable
 
         AssertFailed(result, StepFailureKind.FinderFailed, 0);
     }
-
-    // --- fail fast ---
 
     [Fact]
     public async Task Capture_error_fails_immediately_without_retry_and_stops_the_flow()
@@ -349,8 +339,6 @@ public sealed class FlowRunnerTests : IDisposable
         Assert.Equal([StepOutcome.Completed, StepOutcome.Failed], result.Steps.Select(s => s.Outcome));
     }
 
-    // --- clicks ---
-
     [Fact]
     public async Task Click_count_clicks_sequentially_at_the_same_point_without_searching_again()
     {
@@ -382,8 +370,6 @@ public sealed class FlowRunnerTests : IDisposable
         Assert.Equal(2, _input.Clicks.Count);
         Assert.Equal(1, _capture.Count);
     }
-
-    // --- cancellation ---
 
     [Fact]
     public async Task Already_cancelled_token_runs_nothing()

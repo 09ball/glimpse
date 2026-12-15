@@ -4,7 +4,6 @@ using Glimpse.Tests.Flows;
 
 namespace Glimpse.Tests.Running;
 
-/// <summary>The per-run finder lifecycle: lazy creation, reuse within one run, disposal on every exit path.</summary>
 public sealed class FlowRunnerFinderLifecycleTests : IDisposable
 {
     private readonly TempDirectory _dir = new();

@@ -1,21 +1,15 @@
 namespace Glimpse.Core.Running;
 
-/// <summary>Pixel layout and channel order of a <see cref="Frame"/>. Channels are 8 bits each.</summary>
 public enum FramePixelFormat
 {
-    /// <summary>One byte per pixel, grayscale.</summary>
     Gray8 = 1,
 
-    /// <summary>Three bytes per pixel: red, green, blue.</summary>
     Rgb24 = 2,
 
-    /// <summary>Three bytes per pixel: blue, green, red.</summary>
     Bgr24 = 3,
 
-    /// <summary>Four bytes per pixel: red, green, blue, alpha.</summary>
     Rgba32 = 4,
 
-    /// <summary>Four bytes per pixel: blue, green, red, alpha.</summary>
     Bgra32 = 5,
 }
 
@@ -56,7 +50,6 @@ public sealed record Frame
 
     public ReadOnlyMemory<byte> Pixels { get; }
 
-    /// <summary>Creates a tightly packed frame (no row padding).</summary>
     public static Frame CreatePacked(int width, int height, FramePixelFormat format, ReadOnlyMemory<byte> pixels)
     {
         int bytesPerPixel = BytesPerPixel(format);
@@ -68,7 +61,6 @@ public sealed record Frame
         return new Frame(width, height, format, width * bytesPerPixel, pixels);
     }
 
-    /// <summary>Bytes per pixel of a valid format. Throws for an undefined value.</summary>
     public static int BytesPerPixel(FramePixelFormat format) => format switch
     {
         FramePixelFormat.Gray8 => 1,
@@ -116,7 +108,6 @@ public sealed record Frame
 /// <summary>A point in the coordinate space of the captured frames.</summary>
 public readonly record struct MatchPoint(int X, int Y);
 
-/// <summary>What a finder looks for: a resolved image file and the minimum match score.</summary>
 public sealed record ImageTarget(string ImagePath, double Threshold);
 
 /// <summary>The result of checking one target against one frame. <see cref="Point"/> is null for no match.</summary>

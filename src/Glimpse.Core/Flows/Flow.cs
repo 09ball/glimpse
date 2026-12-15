@@ -15,5 +15,4 @@ public sealed record ImageStep(
     int ClickCount,
     int StepTimeoutMs) : FlowStep(StepTimeoutMs);
 
-/// <summary>Wait for a fixed duration.</summary>
 public sealed record WaitStep(int DurationMs, int StepTimeoutMs) : FlowStep(StepTimeoutMs);

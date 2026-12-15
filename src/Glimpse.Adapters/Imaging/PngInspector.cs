@@ -2,10 +2,8 @@ using System.Buffers.Binary;
 
 namespace Glimpse.Adapters.Imaging;
 
-/// <summary>What the PNG header says about an image.</summary>
 internal readonly record struct PngInfo(int Width, int Height, byte BitDepth, byte ColorType, bool Interlaced)
 {
-    /// <summary>Gray with alpha (4) or RGBA (6): these carry a per-pixel alpha channel.</summary>
     public bool HasAlphaChannel => ColorType is 4 or 6;
 }
 
@@ -26,7 +24,6 @@ internal static class PngInspector
     private const uint FdatType = 0x66644154;
     private const uint TrnsType = 0x74524E53;
 
-    /// <exception cref="TemplateException">The data is not an acceptable PNG.</exception>
     public static PngInfo Inspect(ReadOnlySpan<byte> png)
     {
         if (png.Length > ImageMatchingOptions.MaxEncodedBytes)

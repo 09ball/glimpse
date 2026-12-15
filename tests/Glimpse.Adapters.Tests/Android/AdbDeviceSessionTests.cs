@@ -26,8 +26,6 @@ public class AdbDeviceSessionTests
     private static async Task<AdbDeviceException> Fail(Func<ValueTask> action) =>
         await Assert.ThrowsAsync<AdbDeviceException>(async () => await action());
 
-    // --- serial selection -------------------------------------------------------------------------------
-
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
@@ -112,8 +110,6 @@ public class AdbDeviceSessionTests
         Assert.Equal(AdbDeviceFailure.TransportFailed, e.Failure);
         Assert.Equal(transport.ChannelsOpened, transport.ChannelsDisposed);
     }
-
-    // --- capture ---------------------------------------------------------------------------------------
 
     [Fact]
     public async Task Capture_returns_a_packed_bgr_frame_with_the_screenshot_pixels()
@@ -243,8 +239,6 @@ public class AdbDeviceSessionTests
         Assert.Equal(transport.ChannelsOpened, transport.ChannelsDisposed);
     }
 
-    // --- timeout and cancellation ----------------------------------------------------------------------
-
     [Fact]
     public async Task Capture_timeout_is_a_timeout_failure_and_closes_the_operation_socket()
     {
@@ -294,8 +288,6 @@ public class AdbDeviceSessionTests
         await Assert.ThrowsAsync<ObjectDisposedException>(async () => await session.CaptureSource.CaptureAsync(CancellationToken.None));
         Assert.Equal(0, transport.ChannelsOpened);
     }
-
-    // --- tap -------------------------------------------------------------------------------------------
 
     [Fact]
     public async Task Tap_sends_one_fixed_command_per_call_and_never_the_serial_in_it()

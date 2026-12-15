@@ -28,7 +28,6 @@ internal sealed class TemplateCache : IDisposable
             OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
     }
 
-    /// <summary>Retained templates.</summary>
     public int Count
     {
         get
@@ -52,7 +51,6 @@ internal sealed class TemplateCache : IDisposable
         }
     }
 
-    /// <summary>The cached Mats, for tests that check disposal.</summary>
     internal IReadOnlyList<Mat> Snapshot()
     {
         lock (_gate)
@@ -67,8 +65,6 @@ internal sealed class TemplateCache : IDisposable
     /// Returns the decoded template for <paramref name="path"/>, loading it on first use. The returned Mat is
     /// owned by the cache; the caller must not dispose it and must not use it after the cache is disposed.
     /// </summary>
-    /// <exception cref="TemplateException">The template is invalid or unreadable.</exception>
-    /// <exception cref="TemplateCacheLimitException">The template would exceed the cache limit.</exception>
     public Mat GetOrLoad(string path)
     {
         string key = CanonicalPath(path);
@@ -83,7 +79,6 @@ internal sealed class TemplateCache : IDisposable
             byte[] snapshot = TemplateSnapshot.Read(key);
             PngInfo info = PngInspector.Inspect(snapshot);
 
-            // Conservative reservation from the header, before any decoding.
             long predicted = checked((long)info.Width * info.Height * TemplateDecoder.Channels(_grayscale));
             if (predicted > _limitBytes - _bytes)
             {

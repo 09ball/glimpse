@@ -16,8 +16,6 @@ internal static class ScreenshotPng
     private const uint IendType = 0x49454E44;
     private const uint ActlType = 0x6163544C;
 
-    /// <summary>Validates <paramref name="png"/> and returns its declared size.</summary>
-    /// <exception cref="AdbDeviceException">The data is not an acceptable screenshot.</exception>
     public static (int Width, int Height) Inspect(ReadOnlySpan<byte> png)
     {
         if (png.Length > ScreenshotLimits.MaxEncodedBytes)

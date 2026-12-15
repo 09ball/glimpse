@@ -49,7 +49,7 @@ public sealed class TemplateCacheTests : IDisposable
         one.Dispose();
         Assert.True(a.IsDisposed);
         Assert.False(b.IsDisposed);
-        Assert.Equal(20, b.Width); // still usable after the other run's cache is gone
+        Assert.Equal(20, b.Width);
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class TemplateCacheTests : IDisposable
         Assert.Throws<TemplateCacheLimitException>(() => cache.GetOrLoad(b));
         Assert.Equal(30_000, cache.BytesUsed);
         Assert.Equal(1, cache.Count);
-        Assert.Same(cache.GetOrLoad(a), cache.GetOrLoad(a)); // the retained one is still served, no eviction
+        Assert.Same(cache.GetOrLoad(a), cache.GetOrLoad(a));
     }
 
     [Fact]

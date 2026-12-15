@@ -1,12 +1,9 @@
 namespace Glimpse.Adapters.Android;
 
-/// <summary>Why an ADB capture or input operation failed.</summary>
 public enum AdbDeviceFailure
 {
-    /// <summary>The configured serial is empty or contains characters that are not allowed.</summary>
     InvalidSerial,
 
-    /// <summary>The ADB server does not list the configured serial.</summary>
     DeviceNotFound,
 
     /// <summary>The device is listed as offline (or still connecting).</summary>
@@ -18,13 +15,10 @@ public enum AdbDeviceFailure
     /// <summary>The device is listed in a state in which it cannot serve requests (bootloader, recovery, ...) or twice.</summary>
     DeviceUnavailable,
 
-    /// <summary>Connecting to, or talking to, the ADB server failed, or the connection dropped.</summary>
     TransportFailed,
 
-    /// <summary>The per-operation safety timeout expired.</summary>
     Timeout,
 
-    /// <summary>The screenshot is malformed, truncated or over a capture limit.</summary>
     InvalidScreenshot,
 
     /// <summary>A tap was refused before sending: the point is negative or outside the last captured frame.</summary>

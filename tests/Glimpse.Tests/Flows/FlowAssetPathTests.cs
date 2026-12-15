@@ -62,7 +62,8 @@ public class FlowAssetPathTests
     public void Existing_asset_resolves_beneath_the_base_directory()
     {
         using var dir = new TempDirectory();
-        string expected = dir.WriteFile("images/a.png");
+        // Path.Combine keeps the '/' in "images/a.png"; normalize so it matches the resolved path on Windows.
+        string expected = Path.GetFullPath(dir.WriteFile("images/a.png"));
 
         string? full = FlowAssetPaths.TryResolve(dir.Path, "images/a.png", out string? error);
 

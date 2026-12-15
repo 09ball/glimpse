@@ -1,6 +1,5 @@
 namespace Glimpse.Adapters.Android;
 
-/// <summary>Adapter-level settings of an <see cref="AdbDeviceSession"/>. These are not Flow fields.</summary>
 public sealed record AdbSessionOptions
 {
     /// <summary>

@@ -1,12 +1,10 @@
 namespace Glimpse.Adapters.Imaging;
 
-/// <summary>Reads a template file once, from one handle, into a bounded in-memory snapshot.</summary>
 internal static class TemplateSnapshot
 {
     /// <summary>
     /// Reads at most <see cref="ImageMatchingOptions.MaxEncodedBytes"/> plus one sentinel byte.
     /// </summary>
-    /// <exception cref="TemplateException">The file cannot be read or is too large.</exception>
     public static byte[] Read(string path)
     {
         const int limit = ImageMatchingOptions.MaxEncodedBytes;

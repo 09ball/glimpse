@@ -22,7 +22,6 @@ internal sealed class FakeAdbTransport : IAdbTransport
 
     public long BytesServed { get; private set; }
 
-    /// <summary>Bytes the exec service returns, per command.</summary>
     public Func<string, byte[]> Output { get; set; } = _ => [];
 
     public int ChunkSize { get; set; } = 4096;
@@ -33,7 +32,6 @@ internal sealed class FakeAdbTransport : IAdbTransport
 
     public Exception? StartFailure { get; set; }
 
-    /// <summary>Fail a read with this exception once this many bytes have been served.</summary>
     public (long After, Exception Failure)? ReadFailure { get; set; }
 
     public bool BlockStart { get; set; }
@@ -41,7 +39,6 @@ internal sealed class FakeAdbTransport : IAdbTransport
     /// <summary>Block the read of any tap ("exec:input") request.</summary>
     public bool BlockTapRead { get; set; }
 
-    /// <summary>Block a read once this many bytes have been served.</summary>
     public long? BlockReadAfter { get; set; }
 
     public TaskCompletionSource ReadBlocked { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
