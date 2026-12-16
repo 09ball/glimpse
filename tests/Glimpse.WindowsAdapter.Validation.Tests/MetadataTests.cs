@@ -14,7 +14,71 @@ public class MetadataTests
     private static Frame SmallFrame() => Frame.CreatePacked(3, 2, FramePixelFormat.Bgr24, new byte[18]);
 
     private static Task<WorkerReport> Run(Func<ValueTask<Frame>> capture, WindowsMonitorBounds? bounds, double? scale, CancellationToken token = default) =>
-        CaptureRun.RunAsync(new FakeSource(capture), () => bounds, () => scale, token);
+        CaptureRun.RunAsync(
+            new FakeSource(capture),
+            () => bounds,
+            () => bounds is { } b ? new DisplayMetrics(b, scale) : null,
+            token);
+
+    private static Task<WorkerReport> RunSampled(WindowsMonitorBounds captured, params DisplayMetrics?[] samples)
+    {
+        int next = 0;
+        return CaptureRun.RunAsync(
+            new FakeSource(() => ValueTask.FromResult(SmallFrame())),
+            () => captured,
+            () => samples[next++],
+            default);
+    }
+
+    private static void AssertStale(WorkerReport report)
+    {
+        Assert.Equal(WorkerReport.Error, report.Status);
+        Assert.Equal("DisplayMetricsChanged", report.ErrorKind);
+        Assert.Null(report.Frame);
+        Assert.Null(report.Monitor);
+        Assert.Null(report.DisplayScale);
+    }
+
+    [Fact]
+    public async Task Stable_bounds_and_scale_around_the_capture_succeed()
+    {
+        var bounds = new WindowsMonitorBounds(0, 0, 3, 2);
+
+        WorkerReport report = await RunSampled(bounds, new DisplayMetrics(bounds, 1.25), new DisplayMetrics(bounds, 1.25));
+
+        Assert.Equal(WorkerReport.Ok, report.Status);
+        Assert.Equal(1.25, report.DisplayScale);
+    }
+
+    [Fact]
+    public async Task Bounds_that_differ_from_the_captured_bounds_are_stale()
+    {
+        var captured = new WindowsMonitorBounds(0, 0, 3, 2);
+        var moved = new WindowsMonitorBounds(0, 0, 6, 4);
+
+        AssertStale(await RunSampled(captured, new DisplayMetrics(captured, 1.0), new DisplayMetrics(moved, 1.0)));
+        AssertStale(await RunSampled(captured, new DisplayMetrics(moved, 1.0), new DisplayMetrics(moved, 1.0)));
+    }
+
+    [Fact]
+    public async Task A_scale_change_between_samples_is_stale()
+    {
+        var bounds = new WindowsMonitorBounds(0, 0, 3, 2);
+
+        AssertStale(await RunSampled(bounds, new DisplayMetrics(bounds, 1.0), new DisplayMetrics(bounds, 1.5)));
+    }
+
+    [Fact]
+    public async Task A_scale_that_is_unavailable_in_both_samples_with_stable_bounds_succeeds_as_unavailable()
+    {
+        var bounds = new WindowsMonitorBounds(0, 0, 3, 2);
+
+        WorkerReport report = await RunSampled(bounds, new DisplayMetrics(bounds, null), new DisplayMetrics(bounds, null));
+
+        Assert.Equal(WorkerReport.Ok, report.Status);
+        Assert.Null(report.DisplayScale);
+        Assert.Equal(ResultFormatter.Unavailable, ResultFormatter.Scale(report));
+    }
 
     [Fact]
     public async Task A_frame_is_reduced_to_dimensions_format_stride_bounds_and_measured_scale()
@@ -50,7 +114,7 @@ public class MetadataTests
     {
         WorkerReport report = await Run(
             () => throw new WindowsDesktopException(WindowsDesktopFailure.CaptureFailed, "BitBlt failed"),
-            null,
+            new WindowsMonitorBounds(0, 0, 3, 2),
             null);
 
         Assert.Equal((WorkerReport.Error, "CaptureFailed", "BitBlt failed"), (report.Status, report.ErrorKind, report.ErrorMessage));
@@ -59,9 +123,31 @@ public class MetadataTests
     [Fact]
     public async Task Unexpected_exceptions_are_reported_as_errors()
     {
-        WorkerReport report = await Run(() => throw new InvalidOperationException("boom"), null, null);
+        WorkerReport report = await Run(() => throw new InvalidOperationException("boom"), new WindowsMonitorBounds(0, 0, 3, 2), null);
 
         Assert.Equal((WorkerReport.Error, "InvalidOperationException"), (report.Status, report.ErrorKind));
+    }
+
+    [Fact]
+    public async Task An_unmeasurable_baseline_fails_without_capturing()
+    {
+        int captures = 0;
+        WorkerReport report = await CaptureRun.RunAsync(
+            new FakeSource(() =>
+            {
+                captures++;
+                return ValueTask.FromResult(SmallFrame());
+            }),
+            () => new WindowsMonitorBounds(0, 0, 3, 2),
+            () => null,
+            default);
+
+        Assert.Equal(0, captures);
+        Assert.Equal(WorkerReport.Error, report.Status);
+        Assert.Equal("DisplayMetricsUnavailable", report.ErrorKind);
+        Assert.Null(report.Frame);
+        Assert.Null(report.Monitor);
+        Assert.Null(report.DisplayScale);
     }
 
     [Fact]
@@ -70,7 +156,7 @@ public class MetadataTests
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
 
-        WorkerReport report = await Run(() => throw new OperationCanceledException(cts.Token), null, null, cts.Token);
+        WorkerReport report = await Run(() => throw new OperationCanceledException(cts.Token), new WindowsMonitorBounds(0, 0, 3, 2), null, cts.Token);
 
         Assert.Equal(WorkerReport.Cancelled, report.Status);
     }
