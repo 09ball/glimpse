@@ -1,6 +1,6 @@
 # 0005. Windows desktop capture and input adapter
 
-Status: proposed (M2, Phase 5), pending independent review.
+Status: proposed (M2, Phase 5), pending independent review and acceptance.
 
 ## Context
 
@@ -44,8 +44,11 @@ real desktop outside explicitly requested runs, so automated tests must not call
 
 ## Consequences
 
-- Support for Windows 11 x64 is not claimed until a separately authorized validation on a neutral test surface at
-  100%, 125% and 150% scaling has been done. CI on Windows runs the fake-based tests only.
+- Support is claimed only for primary-monitor capture, physical bounds and DPI reporting, verified by a manual run of
+  the validation app on Windows 11 x64 at 100%, 125% and 150% scaling. Pixel content, point mapping,
+  cursor verification, click delivery, secondary-monitor exclusion and a real display geometry or scale change during
+  capture are not verified on a real desktop and are not claimed; verifying them needs a separately authorized
+  validation on a neutral test surface. CI on Windows runs the fake-based tests only.
 - Bounds do not identify a monitor, the display or scale can change after the check, the cursor can move after it is
   verified, and UIPI or secure desktops can block input. A running native call cannot be cancelled.
 - A session has a single snapshot, so concurrent flows sharing a session cannot tell which frame a click belongs to.

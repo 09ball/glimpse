@@ -1,6 +1,6 @@
 # 0004. Android ADB capture and input adapter
 
-Status: proposed (M2, Phase 4), pending independent review and owner acceptance.
+Status: proposed (M2, Phase 4), pending independent review and acceptance.
 
 ## Context
 
@@ -56,5 +56,5 @@ device the user named.
 
 - Each operation costs one extra short host round trip (device list) plus the device socket; no process spawns.
 - The real `AdvancedAdbTransport` is not exercised by automated tests (tests must not touch ADB); it is thin and
-  needs a manual check against a device by the owner.
+  needs a manual check against a device.
 - Orientation or resolution changes between capture and tap, or multiple displays, are out of scope.

@@ -1,6 +1,6 @@
 # 0003. Image matching adapter and per-run template cache
 
-Status: accepted (M2, Phase 3), accepted by the owner. Matching defaults are owner-approved but provisional; see "Provisional defaults".
+Status: accepted (M2, Phase 3). Matching defaults are approved but provisional; see "Provisional defaults".
 
 ## Context
 
@@ -46,10 +46,10 @@ PNG image against a captured frame. It needs OpenCV, a native dependency, which 
   from a seeded synthetic corpus, with the environment and OpenCV configuration needed to reproduce a run. It is not
   part of `dotnet test`.
 
-## Provisional defaults (owner-approved, not finalized production settings)
+## Provisional defaults (approved, not finalized production settings)
 
-- Default matching mode: colour (BGR). Owner-approved provisional default.
-- Default scale grid: 0.8, 0.9, 1.0, 1.1, 1.25. Owner-approved provisional default.
+- Default matching mode: colour (BGR). Approved provisional default.
+- Default scale grid: 0.8, 0.9, 1.0, 1.1, 1.25. Approved provisional default.
 - Grayscale matching (`Grayscale = true`) is an unselected optimization candidate. It is not the default and has not
   been chosen.
 - No performance target (including any p95 latency target) has been set.

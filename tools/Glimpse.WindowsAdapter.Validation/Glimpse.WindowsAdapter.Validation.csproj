@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Glimpse.WindowsAdapter.Validation</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Builds the worker and places it beside this app; the app starts it as a separate process. -->
+    <ProjectReference Include="..\Glimpse.WindowsAdapter.Validation.Worker\Glimpse.WindowsAdapter.Validation.Worker.csproj" />
+  </ItemGroup>
+
+</Project>
