@@ -129,10 +129,24 @@ public class MetadataTests
     [Fact]
     public async Task Missing_adapter_bounds_are_an_error_not_a_guess()
     {
-        WorkerReport report = await Run(() => ValueTask.FromResult(SmallFrame()), null, 1.0);
+        var bounds = new WindowsMonitorBounds(0, 0, 3, 2);
+        int captures = 0;
+        WorkerReport report = await CaptureRun.RunAsync(
+            new FakeSource(() =>
+            {
+                captures++;
+                return ValueTask.FromResult(SmallFrame());
+            }),
+            () => null,
+            () => new DisplayMetrics(bounds, 1.25),
+            default);
 
+        Assert.Equal(1, captures);
         Assert.Equal(WorkerReport.Error, report.Status);
+        Assert.Equal("MonitorBoundsUnavailable", report.ErrorKind);
         Assert.Null(report.Frame);
+        Assert.Null(report.Monitor);
+        Assert.Null(report.DisplayScale);
     }
 
     [Fact]
