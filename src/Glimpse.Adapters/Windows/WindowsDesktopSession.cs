@@ -31,6 +31,13 @@ public sealed class WindowsDesktopSession : IDisposable
 
     internal WindowsDesktopWorker Worker => _worker;
 
+    /// <summary>
+    /// The primary-monitor bounds of the last successful capture, or null before one or after a failed attempt.
+    /// Read-only metadata for diagnostics; it does not prove monitor identity.
+    /// </summary>
+    public WindowsMonitorBounds? LastCapturedBounds =>
+        Snapshot is { } rect ? new WindowsMonitorBounds(rect.Left, rect.Top, (int)rect.Width, (int)rect.Height) : null;
+
     internal MonitorRect? Snapshot
     {
         get

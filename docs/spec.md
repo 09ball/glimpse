@@ -165,6 +165,30 @@ and covered by fake-native tests; real-desktop support is not claimed until the 
   cursor verification, a benign click, exclusion of a secondary monitor, and the geometry and scale race. End-to-end
   runner abort on the desktop target is not part of this phase.
 
+### Windows validation app
+
+`tools/Glimpse.WindowsAdapter.Validation` (Avalonia) with `tools/Glimpse.WindowsAdapter.Validation.Worker` is a manual
+tool for the validation above. It is not part of the product or of Flow execution, sends no mouse or keyboard input,
+and never shows, saves or logs pixels.
+
+- **Flow.** Nothing is captured at startup. The app first registers a passive global abort hotkey (Ctrl+Alt+F12,
+  `RegisterHotKey`, no hook); if that fails, Capture stays disabled. Pressing Capture starts one worker process, bound
+  to a Job Object (`KILL_ON_JOB_CLOSE`), that runs one `WindowsDesktopSession` capture and prints one JSON metadata
+  line: frame size, pixel format, stride, primary-monitor bounds, and the display scale measured from Windows DPI
+  (`Unavailable` if it cannot be measured; it is never inferred from frame dimensions). The frame is then discarded.
+  One capture runs at a time.
+- **Cancel, timeout, hung.** The Cancel button and the hotkey, and the capture deadline, first ask the worker to
+  cancel (stdin). A worker still running after the grace period is killed. If its exit cannot be confirmed, the app
+  shows HUNG/INCOMPLETE, keeps Capture disabled, and does not claim a clean shutdown. A result that arrives after a
+  cancel or timeout is discarded and is never reported as success.
+- **Deadlines** (`ValidationDeadlines`): 20 s capture, 3 s cooperative grace, 5 s exit confirmation after a kill. The
+  adapter has no timeout of its own and a started native call cannot be interrupted, so these bound the parent's
+  wait. The capture figure covers a cold .NET start plus one BitBlt and conversion of at most 16,000,000 pixels
+  (normally well under a second); the grace covers the rest of one in-flight capture; Windows ends a process
+  immediately unless it is stuck in the kernel.
+- **Limits.** The monitor is identified only as "primary" with its bounds; the adapter does not expose a device name.
+  The GUI abort does not replace the CLI cancellation that "Safety" requires.
+
 ## Safety
 
 Every run path keeps a working abort (a global hotkey, plus cancellation in the CLI) and a per-step
