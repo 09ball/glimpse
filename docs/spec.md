@@ -113,7 +113,7 @@ evicted or matched without the cache.
 **Matching.** Normalized cross-correlation (`TM_CCOEFF_NORMED`) over a scale grid. A match needs a finite score
 greater than or equal to `threshold`. The best score wins; exact ties go to the scale closest to 1, then the smaller
 scale, then the topmost, then the leftmost match. The reported point is the centre of the matched, resized template
-rectangle. The defaults are owner-approved provisional settings, not finalized production settings: colour (BGR)
+rectangle. The defaults are approved provisional settings, not finalized production settings: colour (BGR)
 matching and the scales 0.8, 0.9, 1.0, 1.1, 1.25. Grayscale is an unselected optimization candidate. No performance
 target has been set, and the synthetic benchmark results are not production-performance claims.
 
@@ -139,7 +139,9 @@ The Android adapter (`Glimpse.Adapters.Android`, see [ADR 0004](adr/0004-android
 
 The Windows adapter (`Glimpse.Adapters.Windows`, see [ADR 0005](adr/0005-windows-desktop-adapter.md)) implements
 `ICaptureSource` and `IInputController` for the primary monitor of a Windows x64 desktop. Phase 5 status: implemented
-and covered by fake-native tests; real-desktop support is not claimed until the validation below has been run.
+and covered by fake-native tests. A manual run of the validation app on Windows 11 x64 verified primary-monitor
+capture, physical bounds and DPI reporting at 100%, 125% and 150% display scaling. Click delivery and the other items
+listed under "Validation" are not verified on a real desktop, and support for them is not claimed.
 
 - **Scope.** Primary monitor only, in physical pixels, captured with GDI (`BitBlt`, `SRCCOPY | CAPTUREBLT`) and
   converted to a packed `Bgr24` frame. No virtual-screen or multi-monitor capture, window capture, keyboard input,
@@ -160,10 +162,18 @@ and covered by fake-native tests; real-desktop support is not claimed until the 
   desktops can prevent input. One session holds one snapshot, so concurrent flows on a session cannot tell which
   frame a click belongs to.
 - **Validation.** CI builds and tests the adapter on Windows x64 with fakes only, which does not prove interactive
-  desktop support. Support for Windows 11 x64 requires a separate, explicitly authorized run on a neutral test surface
-  at 100%, 125% and 150% display scaling covering primary capture, physical bounds, pixel conversion, point mapping,
-  cursor verification, a benign click, exclusion of a secondary monitor, and the geometry and scale race. End-to-end
-  runner abort on the desktop target is not part of this phase.
+  desktop support. A manual run of the validation app on Windows 11 x64 verified primary-monitor
+  capture, physical bounds and DPI reporting at 100%, 125% and 150% display scaling. Support is claimed only for
+  these. Not verified on a real desktop, and not claimed:
+  - pixel content of the converted frame (the validation app reports frame size, format and stride and discards the
+    pixels);
+  - point mapping, cursor verification and click delivery, including a benign click on a neutral test surface;
+  - exclusion of a secondary monitor;
+  - a real display geometry or scale change during a capture. Detecting such a change is covered only by
+    deterministic tests with simulated measurements.
+
+  Verifying any of these requires a separate, explicitly authorized run on a neutral test surface. End-to-end runner
+  abort on the desktop target is not part of this phase.
 
 ### Windows validation app
 
@@ -177,6 +187,18 @@ and never shows, saves or logs pixels.
   line: frame size, pixel format, stride, primary-monitor bounds, and the display scale measured from Windows DPI
   (`Unavailable` if it cannot be measured; it is never inferred from frame dimensions). The frame is then discarded.
   One capture runs at a time.
+- **Display metrics guard.** The worker measures the primary monitor's bounds and DPI scale from the same monitor
+  handle before and after the capture. Results are decided in this order:
+  1. The measurement before the capture is unavailable: `DisplayMetricsUnavailable`, and no capture takes place.
+  2. The capture runs. The adapter did not report the captured bounds: `MonitorBoundsUnavailable`. This is checked
+     before the measurement after the capture.
+  3. The measurement after the capture is unavailable, or the scale is available on only one of the two
+     measurements: `DisplayMetricsUnavailable`.
+  4. Either measured bounds differ from the captured bounds, or the two scales differ: `DisplayMetricsChanged`.
+  5. Otherwise `Ok`, with the scale of the second measurement.
+
+  A scale that is unavailable on both measurements does not fail the run; the displayed scale is `Unavailable`. A
+  failed result carries no frame, bounds or scale.
 - **Cancel, timeout, hung.** The Cancel button and the hotkey, and the capture deadline, first ask the worker to
   cancel (stdin). A worker still running after the grace period is killed. If its exit cannot be confirmed, the app
   shows HUNG/INCOMPLETE, keeps Capture disabled, and does not claim a clean shutdown. A result that arrives after a
