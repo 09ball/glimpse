@@ -31,7 +31,7 @@ try
     report = await CaptureRun.RunAsync(
         session.CaptureSource,
         () => session.LastCapturedBounds,
-        DisplayScale.MeasurePrimary,
+        DisplayScale.MeasureMetrics,
         cancellation.Token);
 }
 catch (WindowsDesktopException e)

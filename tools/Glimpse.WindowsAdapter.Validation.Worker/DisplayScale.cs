@@ -1,7 +1,11 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using Glimpse.Adapters.Windows;
 
 namespace Glimpse.WindowsAdapter.Validation.Worker;
+
+/// <summary>Primary-monitor bounds and effective scale sampled together. <see cref="Scale"/> is null when unavailable.</summary>
+public readonly record struct DisplayMetrics(WindowsMonitorBounds Bounds, double? Scale);
 
 /// <summary>
 /// Measures the primary monitor's effective DPI from Windows. The scale is never derived from frame dimensions.
@@ -13,7 +17,10 @@ public static class DisplayScale
     public static double? FromDpi(uint dpi) => dpi == 0 ? null : dpi / BaselineDpi;
 
     /// <summary>Returns null (Unavailable) off Windows or when any call fails.</summary>
-    public static double? MeasurePrimary()
+    public static double? MeasurePrimary() => MeasureMetrics()?.Scale;
+
+    /// <summary>Samples primary-monitor bounds and scale together. Null off Windows or when the bounds cannot be read.</summary>
+    public static DisplayMetrics? MeasureMetrics()
     {
         if (!OperatingSystem.IsWindows())
         {
@@ -22,7 +29,7 @@ public static class DisplayScale
 
         try
         {
-            return MeasureWindows();
+            return MeasureMetricsWindows();
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException or MarshalDirectiveException)
         {
@@ -31,7 +38,7 @@ public static class DisplayScale
     }
 
     [SupportedOSPlatform("windows")]
-    private static double? MeasureWindows()
+    private static DisplayMetrics? MeasureMetricsWindows()
     {
         // The calling thread needs per-monitor v2 awareness, or Windows reports 96 DPI for every monitor.
         nint previous = SetThreadDpiAwarenessContext(-4);
@@ -44,12 +51,16 @@ public static class DisplayScale
         {
             // (0,0) always lies on the primary monitor.
             nint monitor = MonitorFromPoint(default, 1);
-            if (monitor == 0 || GetDpiForMonitor(monitor, 0, out uint dpiX, out _) != 0)
+            var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+            if (monitor == 0 || !GetMonitorInfo(monitor, ref info))
             {
                 return null;
             }
 
-            return FromDpi(dpiX);
+            var bounds = new WindowsMonitorBounds(
+                info.Left, info.Top, info.Right - info.Left, info.Bottom - info.Top);
+            double? scale = GetDpiForMonitor(monitor, 0, out uint dpiX, out _) == 0 ? FromDpi(dpiX) : null;
+            return new DisplayMetrics(bounds, scale);
         }
         finally
         {
@@ -63,6 +74,25 @@ public static class DisplayScale
         public int X;
         public int Y;
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MonitorInfo
+    {
+        public int Size;
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+        public int WorkLeft;
+        public int WorkTop;
+        public int WorkRight;
+        public int WorkBottom;
+        public uint Flags;
+    }
+
+    [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo info);
 
     [DllImport("user32.dll")]
     private static extern nint SetThreadDpiAwarenessContext(nint context);

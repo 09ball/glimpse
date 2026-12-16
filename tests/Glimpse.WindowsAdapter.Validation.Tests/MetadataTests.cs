@@ -80,6 +80,32 @@ public class MetadataTests
         Assert.Equal(ResultFormatter.Unavailable, ResultFormatter.Scale(report));
     }
 
+    private static void AssertUnavailable(WorkerReport report)
+    {
+        Assert.Equal(WorkerReport.Error, report.Status);
+        Assert.Equal("DisplayMetricsUnavailable", report.ErrorKind);
+        Assert.Null(report.Frame);
+        Assert.Null(report.Monitor);
+        Assert.Null(report.DisplayScale);
+    }
+
+    [Fact]
+    public async Task Metrics_that_become_unavailable_after_the_capture_are_unavailable_not_changed()
+    {
+        var bounds = new WindowsMonitorBounds(0, 0, 3, 2);
+
+        AssertUnavailable(await RunSampled(bounds, new DisplayMetrics(bounds, 1.25), null));
+    }
+
+    [Fact]
+    public async Task A_scale_available_in_only_one_sample_is_unavailable_not_changed()
+    {
+        var bounds = new WindowsMonitorBounds(0, 0, 3, 2);
+
+        AssertUnavailable(await RunSampled(bounds, new DisplayMetrics(bounds, 1.25), new DisplayMetrics(bounds, null)));
+        AssertUnavailable(await RunSampled(bounds, new DisplayMetrics(bounds, null), new DisplayMetrics(bounds, 1.25)));
+    }
+
     [Fact]
     public async Task A_frame_is_reduced_to_dimensions_format_stride_bounds_and_measured_scale()
     {

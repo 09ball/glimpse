@@ -17,7 +17,7 @@ public static class CaptureRun
             DisplayMetrics? before = measureMetrics();
             if (before is null)
             {
-                return WorkerReport.Failure("DisplayMetricsUnavailable", "the primary monitor bounds could not be measured around the capture");
+                return WorkerReport.Failure("DisplayMetricsUnavailable", "the primary monitor bounds could not be measured before the capture");
             }
 
             Frame frame = await source.CaptureAsync(cancellationToken).ConfigureAwait(false);
@@ -28,9 +28,11 @@ public static class CaptureRun
             }
 
             DisplayMetrics? after = measureMetrics();
-            if (before is not { } first || after is not { } second)
+            if (before is not { } first
+                || after is not { } second
+                || first.Scale.HasValue != second.Scale.HasValue)
             {
-                return WorkerReport.Failure("DisplayMetricsUnavailable", "the primary monitor bounds could not be measured around the capture");
+                return WorkerReport.Failure("DisplayMetricsUnavailable", "the primary monitor bounds or scale could not be measured on both sides of the capture");
             }
 
             if (first.Bounds != monitor || second.Bounds != monitor || first.Scale != second.Scale)
