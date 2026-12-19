@@ -5,17 +5,8 @@ using Glimpse.Core.Running;
 
 namespace Glimpse.Adapters.Android;
 
-/// <summary>
-/// One explicitly named Android device behind an already-running ADB server. Capture and input share a session
-/// so a tap can be checked against the bounds of the last captured frame (<see cref="IInputController.ClickAsync"/>
-/// receives no screen size). Every operation addresses the configured serial and nothing else: there is no
-/// auto-selection and no fallback to another device. Each operation opens its own short-lived protocol socket to
-/// the ADB server; the session never starts, stops or reconfigures the server and never runs the adb executable.
-/// </summary>
-/// <remarks>
-/// Only the default display is captured and no coordinate is transformed. The display orientation and resolution
-/// must not change between a capture and the tap that uses its coordinates. The session does not retry.
-/// </remarks>
+// One explicitly named device: no auto-selection and no fallback. Never starts or reconfigures the ADB server and never
+// runs adb. Orientation and resolution must not change between a capture and the tap that uses it.
 public sealed class AdbDeviceSession : IDisposable
 {
     private const int MaxSerialLength = 128;
@@ -166,7 +157,6 @@ public sealed class AdbDeviceSession : IDisposable
         }
     }
 
-    /// <summary>Lists devices and requires the exact serial to be present exactly once and online.</summary>
     private async ValueTask CheckDeviceAsync(CancellationToken cancellationToken)
     {
         using IAdbChannel list = _transport.OpenChannel();
@@ -265,7 +255,6 @@ public sealed class AdbDeviceSession : IDisposable
         return sb.ToString().Trim();
     }
 
-    /// <summary>Whether the tap request has started to be sent; after that, delivery is uncertain on any failure.</summary>
     internal sealed class TapStage
     {
         public bool Sent { get; set; }
@@ -277,7 +266,6 @@ public sealed class AdbCaptureSource(AdbDeviceSession session) : ICaptureSource
     public ValueTask<Frame> CaptureAsync(CancellationToken cancellationToken) => session.CaptureAsync(cancellationToken);
 }
 
-/// <summary>Sends exactly one tap per <see cref="ClickAsync"/> call to one ADB device. Never retries.</summary>
 public sealed class AdbInputController(AdbDeviceSession session) : IInputController
 {
     public ValueTask ClickAsync(MatchPoint point, CancellationToken cancellationToken) => session.TapAsync(point, cancellationToken);

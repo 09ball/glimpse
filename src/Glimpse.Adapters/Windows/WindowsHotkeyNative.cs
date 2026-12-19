@@ -3,13 +3,9 @@ using System.Runtime.Versioning;
 
 namespace Glimpse.Adapters.Windows;
 
-/// <summary>
-/// Every Win32 call the abort hotkey makes, so its logic is testable without native code. All members are
-/// called on the listener thread, except <see cref="PostQuit"/>.
-/// </summary>
+// All members run on the listener thread except PostQuit.
 internal interface IWindowsHotkeyNative
 {
-    /// <summary>Creates the calling thread's message queue (<c>PeekMessage</c> with <c>PM_NOREMOVE</c>).</summary>
     void EnsureMessageQueue();
 
     uint CurrentThreadId();
@@ -18,19 +14,14 @@ internal interface IWindowsHotkeyNative
 
     bool UnregisterHotKey(int id, out int error);
 
-    /// <summary>
-    /// Starts a recurring timer on the calling thread (<c>SetTimer</c> with no window). Windows generates its
-    /// <c>WM_TIMER</c> inside <see cref="GetMessage"/>, so it wakes a blocked loop without any posted message.
-    /// </summary>
+    // WM_TIMER is generated inside GetMessage, so it wakes a blocked loop without a posted message.
     bool StartWakeTimer(uint intervalMs, out int error);
 
-    /// <summary>Stops the timer started by <see cref="StartWakeTimer"/>. Safe to call when none is running.</summary>
     void StopWakeTimer();
 
-    /// <summary>Blocks for the next thread message. Returns greater than 0 for a message, 0 for quit, -1 on error.</summary>
+    // Greater than 0 for a message, 0 for quit, -1 on error.
     int GetMessage(out uint message, out nuint wParam);
 
-    /// <summary>Posts <c>WM_QUIT</c> to the thread. Callable from any thread.</summary>
     bool PostQuit(uint threadId);
 }
 

@@ -1,6 +1,5 @@
 namespace Glimpse.Core.Flows;
 
-/// <summary>Thrown when a flow cannot be loaded. Carries every problem found, not just the first.</summary>
 public sealed class FlowValidationException : Exception
 {
     public FlowValidationException(IReadOnlyList<string> errors)

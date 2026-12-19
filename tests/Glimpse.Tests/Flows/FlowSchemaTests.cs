@@ -4,7 +4,6 @@ using Glimpse.Core.Flows;
 
 namespace Glimpse.Tests.Flows;
 
-/// <summary>Keeps docs/flow-v1.schema.json, docs/spec.md and the loader in agreement.</summary>
 public class FlowSchemaTests
 {
     private static JsonElement LoadSchema()

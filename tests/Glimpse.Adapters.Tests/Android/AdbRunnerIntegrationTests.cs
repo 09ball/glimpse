@@ -5,7 +5,6 @@ using Glimpse.Synthetic;
 
 namespace Glimpse.Adapters.Tests.Android;
 
-/// <summary>The runner driving the ADB adapter over a fake transport. No adb, server or device is involved.</summary>
 public class AdbRunnerIntegrationTests
 {
     private sealed class FixedFinder(MatchPoint? point) : IFinder

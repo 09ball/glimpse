@@ -1,12 +1,6 @@
 namespace Glimpse.Adapters.Imaging;
 
-/// <summary>
-/// Settings of the OpenCV image finder. <see cref="MaxEncodedBytes"/>, <see cref="MaxDimension"/>,
-/// <see cref="MaxPixels"/> and <see cref="DefaultCacheLimitBytes"/> are the approved hard limits.
-/// <see cref="ProvisionalScales"/> and the colour mode are owner-approved PROVISIONAL defaults (colour/BGR,
-/// scales 0.8, 0.9, 1.0, 1.1, 1.25), not finalized production settings. Grayscale is an unselected optimization
-/// candidate. No performance target has been set (see docs/adr/0003).
-/// </summary>
+// The colour mode and ProvisionalScales are provisional defaults, not final settings (docs/adr/0003).
 public sealed record ImageMatchingOptions
 {
     public const int MaxEncodedBytes = 8 * 1024 * 1024;
@@ -21,7 +15,6 @@ public sealed record ImageMatchingOptions
 
     public long CacheLimitBytes { get; init; } = DefaultCacheLimitBytes;
 
-    /// <summary>Template scales to try. Each must be finite and positive. PROVISIONAL default.</summary>
     public IReadOnlyList<double> Scales { get; init; } = ProvisionalScales;
 
     public bool Grayscale { get; init; }

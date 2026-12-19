@@ -7,11 +7,7 @@ internal readonly record struct PngInfo(int Width, int Height, byte BitDepth, by
     public bool HasAlphaChannel => ColorType is 4 or 6;
 }
 
-/// <summary>
-/// Cheap, bounded PNG preflight. It is not a PNG decoder: it validates the signature, the IHDR chunk
-/// (including its CRC), the image limits and the chunk boundaries, and it rejects animated PNG and PNGs
-/// with a transparency chunk. The pixel stream is validated by the OpenCV decoder.
-/// </summary>
+// Not a decoder: rejects animated PNG and PNGs with a transparency chunk. The OpenCV decoder validates the pixels.
 internal static class PngInspector
 {
     private static ReadOnlySpan<byte> Signature => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];

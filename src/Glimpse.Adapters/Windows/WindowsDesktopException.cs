@@ -21,16 +21,12 @@ public enum WindowsDesktopFailure
     CursorMoveFailed,
     CursorVerificationFailed,
 
-    /// <summary>SendInput accepted nothing. No button event was delivered and input stays usable.</summary>
     InputRejected,
 
-    /// <summary>Only the button-down event was delivered. A button-up was sent and confirmed.</summary>
     InputPartiallyDelivered,
 
-    /// <summary>SendInput reported an unexpected result or threw. A button-up was sent and confirmed.</summary>
     InputDeliveryUncertain,
 
-    /// <summary>The button state could not be confirmed released. Input is disabled for the session.</summary>
     InputFaulted,
 }
 

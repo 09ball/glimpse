@@ -6,11 +6,8 @@ internal enum WorkKind
     Click,
 }
 
-/// <summary>
-/// Owns the only thread that calls Win32. Work runs one item at a time in FIFO order. A queued item can be
-/// cancelled or drained; an item that has started runs to completion and cannot be interrupted. Task
-/// continuations never run on the worker thread.
-/// </summary>
+// Owns the only thread that calls Win32. One item at a time, FIFO; a started item cannot be interrupted. Continuations
+// never run on this thread.
 internal sealed class WindowsDesktopWorker : IDisposable
 {
     private static readonly nint PerMonitorAwareV2 = -4;

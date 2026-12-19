@@ -3,7 +3,6 @@ using Glimpse.Core.Running;
 
 namespace Glimpse.WindowsAdapter.Validation.Worker;
 
-/// <summary>Runs one capture and reduces the frame to metadata. The pixels are never copied, stored or logged.</summary>
 public static class CaptureRun
 {
     public static async Task<WorkerReport> RunAsync(

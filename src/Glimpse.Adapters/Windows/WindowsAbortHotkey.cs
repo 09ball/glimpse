@@ -5,27 +5,18 @@ namespace Glimpse.Adapters.Windows;
 
 public enum AbortHotkeyStatus
 {
-    /// <summary>The hotkey is registered and listening.</summary>
     Registered,
 
-    /// <summary>This platform has no global abort hotkey. The host's own cancellation is the abort.</summary>
     Unsupported,
 
-    /// <summary>Registration did not succeed. A Windows host must not start a run.</summary>
+    // A Windows host must not start a run.
     Failed,
 }
 
-/// <param name="Status">The outcome.</param>
-/// <param name="Hotkey">Set only when <paramref name="Status"/> is <see cref="AbortHotkeyStatus.Registered"/>. Dispose it to unregister.</param>
-/// <param name="Error">Why registration did not succeed. Null when registered.</param>
-/// <param name="Win32Error">The Win32 error code when <c>RegisterHotKey</c> or the wake timer's <c>SetTimer</c> failed. Null otherwise.</param>
 public sealed record AbortHotkeyRegistration(AbortHotkeyStatus Status, WindowsAbortHotkey? Hotkey, string? Error, int? Win32Error);
 
-/// <summary>
-/// A passive global abort hotkey (Ctrl+Alt+F12). It registers with <c>RegisterHotKey</c> on a dedicated message
-/// thread; it installs no keyboard hook, polls no key state and injects no input. A press cancels the caller's
-/// <see cref="CancellationTokenSource"/>, which the runner already honors. See ADR 0006.
-/// </summary>
+// Passive Ctrl+Alt+F12 through RegisterHotKey on a dedicated message thread: no keyboard hook, no key polling, no input
+// injection. A press cancels the caller's CancellationTokenSource. See ADR 0006.
 public sealed class WindowsAbortHotkey : IDisposable
 {
     public const string Description = "Ctrl+Alt+F12";
@@ -61,14 +52,10 @@ public sealed class WindowsAbortHotkey : IDisposable
         _thread = new Thread(Listen) { IsBackground = true, Name = "Glimpse.AbortHotkey" };
     }
 
-    /// <summary>True while the hotkey is registered and the listener is running.</summary>
     public bool IsListening => _listening;
 
-    /// <summary>
-    /// Registers Ctrl+Alt+F12. Never throws for a platform or registration problem and never cancels
-    /// <paramref name="abort"/> itself. A press cancels it; so does a listener failure, because the run would
-    /// otherwise continue without its abort.
-    /// </summary>
+    // Never throws and never cancels abort itself, except on a listener failure (fail closed): the run would otherwise
+    // continue without its abort.
     public static AbortHotkeyRegistration TryRegister(CancellationTokenSource abort)
     {
         ArgumentNullException.ThrowIfNull(abort);
@@ -115,14 +102,8 @@ public sealed class WindowsAbortHotkey : IDisposable
         return hotkey._result!;
     }
 
-    /// <summary>
-    /// Unregisters the hotkey. Idempotent, never cancels the caller's token source and waits at most two seconds.
-    /// If posting <c>WM_QUIT</c> fails it is retried within that wait, and a wake timer on the listener thread
-    /// makes the loop notice the disposal within about 250 ms even if no quit ever posts. Called on the listener
-    /// thread (for example from a cancellation callback) it does not wait; the loop then ends as soon as the
-    /// current message is handled. The one case nothing can fix from here: a listener that never returns from a
-    /// cancellation callback cannot unregister until that callback returns.
-    /// </summary>
+    // Idempotent; waits at most two seconds. A failed WM_QUIT post is retried, and a wake timer makes the loop notice
+    // disposal within about 250 ms. Called on the listener thread it does not wait.
     public void Dispose()
     {
         bool posted;
@@ -336,7 +317,6 @@ public sealed class WindowsAbortHotkey : IDisposable
         }
         catch
         {
-            // The timer dies with the thread.
         }
 
         Unregister(native);
@@ -350,7 +330,6 @@ public sealed class WindowsAbortHotkey : IDisposable
         }
         catch
         {
-            // Nothing more can be done; Windows releases the key when this thread ends.
         }
     }
 

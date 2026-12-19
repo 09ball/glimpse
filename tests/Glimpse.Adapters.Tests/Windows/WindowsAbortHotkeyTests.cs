@@ -196,7 +196,6 @@ public sealed class WindowsAbortHotkeyTests
         var fake = new FakeWindowsHotkeyNative { PostQuitFailures = int.MaxValue };
         WindowsAbortHotkey hotkey = Register(abort, fake).Hotkey!;
 
-        // Windows delivers the tick once Dispose is under way; the test injects no other message.
         var ticker = new Thread(() =>
         {
             SpinWait.SpinUntil(() => fake.PostQuitCalls >= 3, Bound);
@@ -222,7 +221,6 @@ public sealed class WindowsAbortHotkeyTests
         var fake = new FakeWindowsHotkeyNative { PressBeforeQuit = true };
         WindowsAbortHotkey hotkey = Register(abort, fake).Hotkey!;
 
-        // The press is queued by PostQuit, so the listener reads it after Dispose has set its disposed state.
         hotkey.Dispose();
 
         Assert.False(fake.RegisterThread!.IsAlive);
@@ -262,7 +260,6 @@ public sealed class WindowsAbortHotkeyTests
         Assert.False(hotkey.IsListening);
         Assert.False(abort.IsCancellationRequested);
 
-        // The next timer tick (Windows delivers it every 250 ms) releases the key; no other message is sent.
         Assert.True(fake.Tick());
         Assert.True(fake.RegisterThread!.Join(Bound));
         Assert.Equal(0, fake.OtherMessagesSent);

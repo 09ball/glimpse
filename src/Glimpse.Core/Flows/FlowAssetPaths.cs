@@ -1,13 +1,6 @@
 namespace Glimpse.Core.Flows;
 
-/// <summary>
-/// Validates and resolves flow asset paths. Assets must live beneath the directory that
-/// contains the flow file. Paths are written with forward slashes on every platform.
-/// </summary>
-/// <remarks>
-/// Validation is point-in-time: a path (or a symlink) can change between validation and the
-/// later read (TOCTOU). Race-resistant, handle-based access is deferred past M1.
-/// </remarks>
+// Validation is point-in-time (TOCTOU); handle-based access is deferred past M1.
 public static class FlowAssetPaths
 {
     public static string? ValidateSyntax(string? relativePath)
@@ -61,10 +54,6 @@ public static class FlowAssetPaths
         return null;
     }
 
-    /// <summary>
-    /// Resolves <paramref name="relativePath"/> beneath <paramref name="baseDirectory"/> and checks that the
-    /// asset exists as a regular file with no symlink or reparse-point components.
-    /// </summary>
     public static string? TryResolve(string baseDirectory, string? relativePath, out string? error)
     {
         error = ValidateSyntax(relativePath);

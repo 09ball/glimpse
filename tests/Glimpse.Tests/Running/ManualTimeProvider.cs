@@ -2,10 +2,8 @@ using System.Diagnostics;
 
 namespace Glimpse.Tests.Running;
 
-/// <summary>
-/// A <see cref="TimeProvider"/> whose clock only moves when a test advances it. <see cref="DriveAsync{T}"/>
-/// advances it whenever the code under test is blocked in a <c>Task.Delay</c>.
-/// </summary>
+// The clock only moves when a test advances it; DriveAsync advances it whenever the code under test is blocked in
+// Task.Delay.
 internal sealed class ManualTimeProvider : TimeProvider
 {
     private static readonly DateTimeOffset Epoch = new(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
@@ -69,10 +67,6 @@ internal sealed class ManualTimeProvider : TimeProvider
         }
     }
 
-    /// <summary>
-    /// Runs <paramref name="task"/> to completion. Whenever a <c>Task.Delay</c> is pending the code under test
-    /// can only wait for time, so the clock jumps to the next timer. Otherwise it is running and is left alone.
-    /// </summary>
     public async Task<T> DriveAsync<T>(Task<T> task)
     {
         var watch = Stopwatch.StartNew();
@@ -105,7 +99,6 @@ internal sealed class ManualTimeProvider : TimeProvider
         return await task;
     }
 
-    /// <summary>Waits (in real time) until the code under test is blocked in a <c>Task.Delay</c>.</summary>
     public async Task WaitForDelayAsync()
     {
         var watch = Stopwatch.StartNew();
@@ -137,7 +130,6 @@ internal sealed class ManualTimeProvider : TimeProvider
 
         public long Sequence { get; private set; }
 
-        /// <summary>Task.Delay timers carry their promise (a Task) as state; cancellation-source timers do not.</summary>
         public bool IsDelay => state is Task;
 
         public bool Change(TimeSpan dueTime, TimeSpan period)

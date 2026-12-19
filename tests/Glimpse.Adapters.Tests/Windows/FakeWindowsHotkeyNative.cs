@@ -3,7 +3,6 @@ using Glimpse.Adapters.Windows;
 
 namespace Glimpse.Adapters.Tests.Windows;
 
-/// <summary>Scripted stand-in for the Win32 hotkey calls. Never loads native code.</summary>
 internal sealed class FakeWindowsHotkeyNative : IWindowsHotkeyNative
 {
     private const uint WmQuit = 0x0012;
@@ -17,23 +16,18 @@ internal sealed class FakeWindowsHotkeyNative : IWindowsHotkeyNative
     private int _otherMessagesSent;
     private volatile bool _timerActive;
 
-    /// <summary>Number of <see cref="PostQuit"/> calls that fail before one succeeds.</summary>
     public int PostQuitFailures
     {
         get => Volatile.Read(ref _postQuitFailures);
         set => Volatile.Write(ref _postQuitFailures, value);
     }
 
-    /// <summary>When true, <see cref="PostQuit"/> queues a hotkey press ahead of the quit message.</summary>
     public bool PressBeforeQuit { get; set; }
 
-    /// <summary>When true, a successful <see cref="PostQuit"/> queues a message-loop failure (-1) instead of the quit.</summary>
     public bool FailInsteadOfQuit { get; set; }
 
-    /// <summary>When set, <see cref="EnsureMessageQueue"/> throws it.</summary>
     public Exception? EnsureMessageQueueError { get; set; }
 
-    /// <summary>When false, <see cref="StartWakeTimer"/> fails with <see cref="TimerError"/>.</summary>
     public bool TimerResult { get; set; } = true;
 
     public int TimerError { get; set; }
@@ -46,7 +40,6 @@ internal sealed class FakeWindowsHotkeyNative : IWindowsHotkeyNative
 
     public Thread? TimerStopThread { get; private set; }
 
-    /// <summary>Messages the test injected itself (presses, sends, failures), excluding timer ticks.</summary>
     public int OtherMessagesSent => Volatile.Read(ref _otherMessagesSent);
 
     public int PostQuitCalls => Volatile.Read(ref _postQuitCalls);
@@ -57,7 +50,6 @@ internal sealed class FakeWindowsHotkeyNative : IWindowsHotkeyNative
 
     public int RegisterError { get; set; }
 
-    /// <summary>When set, <see cref="RegisterHotKey"/> blocks until the gate opens.</summary>
     public ManualResetEventSlim? RegisterGate { get; set; }
 
     public ManualResetEventSlim Unregistered { get; } = new();
@@ -94,7 +86,6 @@ internal sealed class FakeWindowsHotkeyNative : IWindowsHotkeyNative
         _queue.Add((-1, 0, 0));
     }
 
-    /// <summary>Delivers one <c>WM_TIMER</c>, as Windows would while the timer runs. False when no timer runs.</summary>
     public bool Tick()
     {
         if (!_timerActive)

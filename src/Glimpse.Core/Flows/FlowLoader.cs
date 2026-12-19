@@ -16,10 +16,6 @@ public static class FlowLoader
         ["type", "image", "threshold", "searchTimeoutMs", "optional", "clickCount", "stepTimeoutMs"];
     private static readonly string[] WaitFields = ["type", "durationMs", "stepTimeoutMs"];
 
-    /// <summary>
-    /// Loads a flow file. Validates the JSON and, because the file's directory is known, every image
-    /// asset path (see <see cref="FlowAssetPaths"/>).
-    /// </summary>
     public static Flow LoadFile(string path)
     {
         string json;
@@ -56,7 +52,6 @@ public static class FlowLoader
         return flow!;
     }
 
-    /// <summary>Parses and normalizes flow JSON. Does not touch the file system, so asset paths are not checked.</summary>
     public static Flow Parse(string json)
     {
         var errors = new List<string>();

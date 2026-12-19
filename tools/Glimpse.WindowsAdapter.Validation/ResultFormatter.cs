@@ -3,7 +3,6 @@ using Glimpse.WindowsAdapter.Validation.Worker;
 
 namespace Glimpse.WindowsAdapter.Validation;
 
-/// <summary>Turns worker metadata into display text. Missing measurements read "Unavailable", never a guess.</summary>
 public static class ResultFormatter
 {
     public const string Unavailable = "Unavailable";

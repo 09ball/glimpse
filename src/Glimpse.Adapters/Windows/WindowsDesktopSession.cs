@@ -3,17 +3,8 @@ using Glimpse.Core.Running;
 
 namespace Glimpse.Adapters.Windows;
 
-/// <summary>
-/// Primary-monitor capture and left-click input for Windows 11 x64, sharing one worker thread. All coordinates
-/// are physical pixels of the primary monitor. A click is checked against the monitor rectangle of the last
-/// successful capture.
-/// </summary>
-/// <remarks>
-/// The captured bounds do not prove monitor identity: the display configuration or scaling can change after the
-/// geometry is re-queried, and the cursor can move after it is verified. UI Privilege Isolation and secure or
-/// locked desktops can prevent input. A native call that has started cannot be cancelled. The session holds
-/// one snapshot, so concurrent flows sharing it cannot tell which frame a click belongs to.
-/// </remarks>
+// Captured bounds do not prove monitor identity, and a started native call cannot be cancelled. One snapshot is shared,
+// so concurrent flows cannot tell which frame a click belongs to.
 public sealed class WindowsDesktopSession : IDisposable
 {
     private readonly WindowsDesktopWorker _worker;
@@ -31,10 +22,6 @@ public sealed class WindowsDesktopSession : IDisposable
 
     internal WindowsDesktopWorker Worker => _worker;
 
-    /// <summary>
-    /// The primary-monitor bounds of the last successful capture, or null before one or after a failed attempt.
-    /// Read-only metadata for diagnostics; it does not prove monitor identity.
-    /// </summary>
     public WindowsMonitorBounds? LastCapturedBounds =>
         Snapshot is { } rect ? new WindowsMonitorBounds(rect.Left, rect.Top, (int)rect.Width, (int)rect.Height) : null;
 

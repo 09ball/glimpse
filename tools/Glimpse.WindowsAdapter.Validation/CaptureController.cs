@@ -12,17 +12,13 @@ public enum CaptureState
     Cancelled,
     TimedOut,
 
-    /// <summary>The worker could not be confirmed exited. Capture stays disabled.</summary>
     Hung,
 }
 
 public sealed record CaptureOutcome(CaptureState State, string Message, WorkerReport? Report);
 
-/// <summary>
-/// Supervises one worker at a time. The worker is the only place pixels exist; this class only ever sees the
-/// metadata report. Priority when several things happen at once: cancel, then deadline, then the report.
-/// A report that arrives after a cancel or timeout is discarded and can never become a success.
-/// </summary>
+// Priority when several things happen at once: cancel, then deadline, then the report. A report arriving after a cancel
+// or timeout is discarded.
 public sealed class CaptureController : IAsyncDisposable
 {
     private readonly IWorkerLauncher _launcher;
@@ -59,12 +55,10 @@ public sealed class CaptureController : IAsyncDisposable
 
     public string HotkeyDescription { get; private set; } = "none";
 
-    /// <summary>Why capture is disabled by hotkey registration, or null.</summary>
     public string? HotkeyError { get; private set; }
 
     public bool HotkeyRegistered => _hotkey is not null;
 
-    /// <summary>False after dispose if a worker could not be confirmed terminated.</summary>
     public bool DisposedCleanly { get; private set; }
 
     public bool CanCapture
@@ -80,7 +74,6 @@ public sealed class CaptureController : IAsyncDisposable
 
     private bool CanCaptureLocked => _hotkey is not null && !_hung && !_disposed && _running is null;
 
-    /// <summary>Registers the abort hotkey. Capture stays refused until this succeeds.</summary>
     public bool Enable()
     {
         lock (_gate)
@@ -114,7 +107,6 @@ public sealed class CaptureController : IAsyncDisposable
         }
     }
 
-    /// <summary>Starts one capture. Throws if capture is not currently allowed (including a capture already running).</summary>
     public Task<CaptureOutcome> CaptureAsync()
     {
         TaskCompletionSource request;
@@ -141,7 +133,6 @@ public sealed class CaptureController : IAsyncDisposable
         return done.Task;
     }
 
-    /// <summary>Requests cancellation of the running capture. Returns false if none is running.</summary>
     public bool Cancel()
     {
         TaskCompletionSource? request;

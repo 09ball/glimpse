@@ -9,12 +9,9 @@ using OpenCvSharp;
 
 namespace Glimpse.ImageMatching.Benchmarks;
 
-/// <summary>
-/// Opt-in, reproducible benchmark of the OpenCV image finder on a synthetic corpus. It writes one versioned JSON
-/// document to stdout (progress goes to stderr). It is not part of `dotnet test`.
-/// Usage: dotnet run -c Release --project benchmarks/Glimpse.ImageMatching.Benchmarks -- [--seed N] [--positives N]
-/// [--negatives N] [--repeats N] [--commit SHA] [--quick]
-/// </summary>
+// Opt-in benchmark on a synthetic corpus; not part of dotnet test.
+// Usage: dotnet run -c Release --project benchmarks/Glimpse.ImageMatching.Benchmarks -- [--seed N] [--positives N]
+// [--negatives N] [--repeats N] [--commit SHA] [--quick]
 internal static class Program
 {
     private const int SchemaVersion = 1;
