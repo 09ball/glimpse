@@ -2,9 +2,6 @@ namespace Glimpse.Adapters.Imaging;
 
 internal static class TemplateSnapshot
 {
-    /// <summary>
-    /// Reads at most <see cref="ImageMatchingOptions.MaxEncodedBytes"/> plus one sentinel byte.
-    /// </summary>
     public static byte[] Read(string path)
     {
         const int limit = ImageMatchingOptions.MaxEncodedBytes;

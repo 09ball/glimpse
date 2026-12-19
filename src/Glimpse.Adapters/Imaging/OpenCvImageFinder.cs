@@ -6,16 +6,10 @@ namespace Glimpse.Adapters.Imaging;
 
 internal readonly record struct MatchEvaluation(FindResult Result, double Score, double Scale, int X, int Y, int Width, int Height);
 
-/// <summary>
-/// Template matching with OpenCV (<c>TM_CCOEFF_NORMED</c>) over a scale grid. One instance serves one run: it owns
-/// a per-run template cache and must be disposed. Calls are serialized; it is not meant for concurrent use.
-/// </summary>
-/// <remarks>
-/// Native OpenCV calls are synchronous and cannot be interrupted mid-call, so cancellation is checked before and
-/// immediately after each of them. The result is the highest finite score that is at least the threshold; exact
-/// score ties go to the scale closest to 1, then the smaller scale, then the topmost, then the leftmost match.
-/// The returned point is the centre of the matched, resized template rectangle (<c>left + width / 2</c>, integer division).
-/// </remarks>
+// One instance per run: owns the template cache and must be disposed. Not for concurrent use.
+// Native calls cannot be interrupted, so cancellation is checked before and after each. Ties go to the scale closest to
+// 1, then the smaller scale, then topmost, then leftmost. The point is the centre of the matched rectangle (integer
+// division).
 public sealed class OpenCvImageFinder : IFinder, IDisposable
 {
     private readonly object _gate = new();
@@ -160,11 +154,8 @@ public sealed class OpenCvImageFinder : IFinder, IDisposable
             : new MatchEvaluation(FindResult.NoMatch, double.NaN, double.NaN, 0, 0, 0, 0);
     }
 
-    /// <summary>
-    /// The distinct template sizes to try, as (scale, width, height). When two scales round to the same size the
-    /// one closest to 1 (then the smaller) is kept, so the scale of a result does not depend on list order.
-    /// Sizes larger than the frame are dropped.
-    /// </summary>
+    // When two scales round to the same size, keep the one closest to 1 (then the smaller) so results do not depend on
+    // list order.
     private IEnumerable<(double Scale, int Width, int Height)> PlanScales(int templateW, int templateH, int frameW, int frameH)
     {
         var bySize = new Dictionary<(int, int), double>();
@@ -195,7 +186,6 @@ public sealed class OpenCvImageFinder : IFinder, IDisposable
         return dc != de ? dc < de : candidate < existing;
     }
 
-    /// <summary>Total order: higher score, then scale closest to 1, then smaller scale, then topmost, then leftmost.</summary>
     internal static bool IsBetter(MatchEvaluation a, MatchEvaluation b)
     {
         if (a.Score != b.Score)
@@ -211,14 +201,9 @@ public sealed class OpenCvImageFinder : IFinder, IDisposable
         return a.Y != b.Y ? a.Y < b.Y : a.X < b.X;
     }
 
-    /// <summary>First (topmost, then leftmost) position of the highest finite score. False when no score is finite.</summary>
     private static bool TryBestOfResponse(Mat response, out float score, out int x, out int y) =>
         TryBestOfResponse(response.AsSpan<float>(), response.Cols, out score, out x, out y);
 
-    /// <summary>
-    /// Selects over a row-major response of <paramref name="cols"/> columns. Only a strictly greater finite score
-    /// replaces the current best, so exact ties keep the earliest (topmost, then leftmost) cell.
-    /// </summary>
     internal static bool TryBestOfResponse(ReadOnlySpan<float> values, int cols, out float score, out int x, out int y)
     {
         score = float.NegativeInfinity;
@@ -272,7 +257,6 @@ public sealed class OpenCvImageFinder : IFinder, IDisposable
         return Mat.FromPixelData(frame.Height, frame.Width, type, (IntPtr)pin.Pointer, frame.StrideBytes);
     }
 
-    /// <summary>The frame in the matching colour space, or null when the wrapped frame can be used as is.</summary>
     private Mat? ConvertFrame(Frame frame, Mat source)
     {
         bool gray = _options.Grayscale;

@@ -4,7 +4,6 @@ using Glimpse.Core.Running;
 
 namespace Glimpse.Adapters.Windows;
 
-/// <summary>Physical-pixel rectangle of the primary monitor in virtual-screen coordinates.</summary>
 internal readonly record struct MonitorRect(int Left, int Top, int Right, int Bottom)
 {
     public long Width => (long)Right - Left;
@@ -87,7 +86,6 @@ internal static class WindowsDesktopCapture
         return rect;
     }
 
-    /// <summary>Runs on the worker. <paramref name="beginAttempt"/> invalidates the previous snapshot; <paramref name="publish"/> stores the new one.</summary>
     internal static Frame Capture(IWindowsDesktopNative native, CancellationToken cancellationToken, Action beginAttempt, Action<MonitorRect> publish)
     {
         cancellationToken.ThrowIfCancellationRequested();

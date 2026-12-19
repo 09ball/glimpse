@@ -2,13 +2,8 @@ using Glimpse.Core.Flows;
 
 namespace Glimpse.Core.Running;
 
-/// <summary>
-/// Sequential Flow v1 runner. Semantics are in docs/spec.md ("Runtime semantics"). Timing is plain and
-/// deterministic: a fixed retry delay and plain deadlines.
-/// </summary>
 public sealed class FlowRunner : IFlowRunner
 {
-    /// <summary>Fixed delay between image search attempts. Not configurable.</summary>
     public static readonly TimeSpan SearchRetryInterval = TimeSpan.FromMilliseconds(150);
 
     private readonly ICaptureSource _capture;
@@ -17,16 +12,11 @@ public sealed class FlowRunner : IFlowRunner
     private readonly IInputController _input;
     private readonly TimeProvider _time;
 
-    /// <summary>Uses a caller-owned finder. The runner never disposes it.</summary>
     public FlowRunner(ICaptureSource capture, IFinder finder, IInputController input, TimeProvider? timeProvider = null)
         : this(capture, new BorrowedFinderFactory(finder), ownsFinders: false, input, timeProvider)
     {
     }
 
-    /// <summary>
-    /// Creates one finder per <see cref="RunAsync"/> call, lazily at the first image step, and disposes it
-    /// when the run ends.
-    /// </summary>
     public FlowRunner(ICaptureSource capture, IFinderFactory finderFactory, IInputController input, TimeProvider? timeProvider = null)
         : this(capture, finderFactory, ownsFinders: true, input, timeProvider)
     {
@@ -177,7 +167,6 @@ public sealed class FlowRunner : IFlowRunner
         public IFinder Create() => finder;
     }
 
-    /// <summary>Lazily creates the run's finder and disposes it with the run if the runner owns it.</summary>
     private sealed class RunFinder(IFinderFactory factory, bool owns) : IDisposable
     {
         private IFinder? _finder;
@@ -218,7 +207,6 @@ public sealed class FlowRunner : IFlowRunner
         public StepResult Failed(StepFailureKind kind, string message, Exception? exception = null) =>
             new(Index, StepOutcome.Failed, new StepFailure(kind, message, exception));
 
-        /// <summary>The result if the caller cancelled or the step deadline expired; the caller outranks the deadline.</summary>
         public StepResult? Interrupted()
         {
             if (_external.IsCancellationRequested)

@@ -13,15 +13,7 @@ public enum FramePixelFormat
     Bgra32 = 5,
 }
 
-/// <summary>
-/// One captured frame. Rows are <see cref="StrideBytes"/> apart, so a row may be followed by padding. The
-/// constructor validates the layout (see <see cref="Validate"/>) and throws <see cref="ArgumentException"/>
-/// or <see cref="ArgumentOutOfRangeException"/> when it is inconsistent.
-/// </summary>
-/// <remarks>
-/// A frame does not copy its pixels. The backing memory must stay alive and unchanged until the
-/// <see cref="IFinder.FindAsync"/> call that uses the frame has completed.
-/// </remarks>
+// A frame does not copy its pixels: the memory must stay alive and unchanged until the FindAsync call using it completes.
 public sealed record Frame
 {
     public Frame(int width, int height, FramePixelFormat format, int strideBytes, ReadOnlyMemory<byte> pixels)
@@ -45,7 +37,6 @@ public sealed record Frame
 
     public FramePixelFormat Format { get; }
 
-    /// <summary>Bytes between the starts of two consecutive rows.</summary>
     public int StrideBytes { get; }
 
     public ReadOnlyMemory<byte> Pixels { get; }
@@ -69,14 +60,12 @@ public sealed record Frame
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, "undefined pixel format"),
     };
 
-    /// <summary>The bytes of payload a layout needs: <c>stride * (height - 1) + rowBytes</c>. Overflow-safe.</summary>
     public static long RequiredPayloadBytes(int width, int height, FramePixelFormat format, int strideBytes)
     {
         long rowBytes = checked((long)width * BytesPerPixel(format));
         return checked((long)strideBytes * (height - 1) + rowBytes);
     }
 
-    /// <summary>Checks a layout without allocating. Returns an error message, or null when it is consistent.</summary>
     public static string? Validate(int width, int height, FramePixelFormat format, int strideBytes, long payloadLength)
     {
         if (width <= 0 || height <= 0)
@@ -105,12 +94,10 @@ public sealed record Frame
     }
 }
 
-/// <summary>A point in the coordinate space of the captured frames.</summary>
 public readonly record struct MatchPoint(int X, int Y);
 
 public sealed record ImageTarget(string ImagePath, double Threshold);
 
-/// <summary>The result of checking one target against one frame. <see cref="Point"/> is null for no match.</summary>
 public sealed record FindResult(MatchPoint? Point)
 {
     public static FindResult NoMatch { get; } = new((MatchPoint?)null);
@@ -118,29 +105,22 @@ public sealed record FindResult(MatchPoint? Point)
     public static FindResult Match(MatchPoint point) => new(point);
 }
 
-/// <summary>Captures one frame per request. Does not retry internally and honors cancellation.</summary>
 public interface ICaptureSource
 {
     ValueTask<Frame> CaptureAsync(CancellationToken cancellationToken);
 }
 
-/// <summary>Checks one target against one frame. Does not retry internally and honors cancellation.</summary>
 public interface IFinder
 {
     ValueTask<FindResult> FindAsync(Frame frame, ImageTarget target, CancellationToken cancellationToken);
 }
 
-/// <summary>
-/// Creates the <see cref="IFinder"/> a run uses. The runner creates one finder lazily, at the first image
-/// step, reuses it only for that run and disposes it (if it is <see cref="IDisposable"/>) on every exit path.
-/// Construction must be lightweight.
-/// </summary>
+// One finder per run, created lazily at the first image step and disposed on every exit path.
 public interface IFinderFactory
 {
     IFinder Create();
 }
 
-/// <summary>Performs one input action. Does not retry internally and honors cancellation.</summary>
 public interface IInputController
 {
     ValueTask ClickAsync(MatchPoint point, CancellationToken cancellationToken);

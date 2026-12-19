@@ -4,22 +4,16 @@ using Glimpse.Adapters.Windows;
 
 namespace Glimpse.WindowsAdapter.Validation.Worker;
 
-/// <summary>Primary-monitor bounds and effective scale sampled together. <see cref="Scale"/> is null when unavailable.</summary>
 public readonly record struct DisplayMetrics(WindowsMonitorBounds Bounds, double? Scale);
 
-/// <summary>
-/// Measures the primary monitor's effective DPI from Windows. The scale is never derived from frame dimensions.
-/// </summary>
 public static class DisplayScale
 {
     private const double BaselineDpi = 96.0;
 
     public static double? FromDpi(uint dpi) => dpi == 0 ? null : dpi / BaselineDpi;
 
-    /// <summary>Returns null (Unavailable) off Windows or when any call fails.</summary>
     public static double? MeasurePrimary() => MeasureMetrics()?.Scale;
 
-    /// <summary>Samples primary-monitor bounds and scale together. Null off Windows or when the bounds cannot be read.</summary>
     public static DisplayMetrics? MeasureMetrics()
     {
         if (!OperatingSystem.IsWindows())

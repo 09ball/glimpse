@@ -5,7 +5,6 @@ using Glimpse.Synthetic;
 
 namespace Glimpse.Adapters.Tests;
 
-/// <summary>Loads the real OpenCV native library, decodes a generated PNG and runs a real match, through the public API.</summary>
 public sealed class SmokeTests : IDisposable
 {
     private readonly TempDir _dir = new();

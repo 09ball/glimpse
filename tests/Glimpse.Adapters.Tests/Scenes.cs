@@ -55,7 +55,6 @@ internal static class Scenes
         return Frame.CreatePacked(image.Width, image.Height, rgba ? FramePixelFormat.Rgba32 : FramePixelFormat.Bgra32, data);
     }
 
-    /// <summary>A frame whose rows are padded; the padding bytes hold junk.</summary>
     public static Frame PaddedBgr(BgrImage image, int padding)
     {
         int stride = image.Width * 3 + padding;

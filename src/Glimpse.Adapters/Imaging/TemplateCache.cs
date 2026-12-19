@@ -2,11 +2,8 @@ using OpenCvSharp;
 
 namespace Glimpse.Adapters.Imaging;
 
-/// <summary>
-/// Per-run cache of decoded templates, keyed by canonical resolved path. The cap is hard: capacity is
-/// reserved from the PNG header before decoding, the actual native allocation is verified before insertion,
-/// and there is no eviction and no uncached fallback. A template that does not fit is an error.
-/// </summary>
+// The cap is hard: capacity is reserved from the PNG header before decoding and the native allocation is verified before
+// insertion. No eviction, no uncached fallback.
 internal sealed class TemplateCache : IDisposable
 {
     internal delegate Mat Decoder(byte[] snapshot, PngInfo info, bool grayscale);
@@ -39,7 +36,6 @@ internal sealed class TemplateCache : IDisposable
         }
     }
 
-    /// <summary>Bytes retained by cached templates (reservations are always settled before a call returns).</summary>
     public long BytesUsed
     {
         get
@@ -61,10 +57,7 @@ internal sealed class TemplateCache : IDisposable
 
     public static string CanonicalPath(string path) => Path.GetFullPath(path);
 
-    /// <summary>
-    /// Returns the decoded template for <paramref name="path"/>, loading it on first use. The returned Mat is
-    /// owned by the cache; the caller must not dispose it and must not use it after the cache is disposed.
-    /// </summary>
+    // The returned Mat is owned by the cache; callers must not dispose it.
     public Mat GetOrLoad(string path)
     {
         string key = CanonicalPath(path);

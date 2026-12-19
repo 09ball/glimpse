@@ -26,7 +26,6 @@ internal sealed class FakeFinder : IFinder
 {
     public List<ImageTarget> Targets { get; } = [];
 
-    /// <summary>Gets the 1-based attempt number and returns the result.</summary>
     public Func<int, FindResult> Script { get; set; } = _ => FindResult.NoMatch;
 
     public int Count => Targets.Count;
@@ -44,7 +43,6 @@ internal sealed class FakeInput(ManualTimeProvider time) : IInputController
 
     public List<TimeSpan> Times { get; } = [];
 
-    /// <summary>Called with the 1-based click number before the click is recorded as done.</summary>
     public Action<int>? Hook { get; set; }
 
     public ValueTask ClickAsync(MatchPoint point, CancellationToken cancellationToken)

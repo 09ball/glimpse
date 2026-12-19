@@ -1,6 +1,5 @@
 namespace Glimpse.Adapters.Imaging;
 
-/// <summary>CRC-32 (IEEE 802.3, as used by PNG chunks).</summary>
 internal static class Crc32
 {
     private static readonly uint[] Table = BuildTable();

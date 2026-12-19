@@ -4,10 +4,6 @@ using AdvancedSharpAdbClient.Models;
 
 namespace Glimpse.Adapters.Android;
 
-/// <summary>
-/// <see cref="IAdbTransport"/> over AdvancedSharpAdbClient protocol sockets to an already-running ADB server.
-/// It never starts, stops or reconfigures the server and never runs the adb executable.
-/// </summary>
 internal sealed class AdvancedAdbTransport(EndPoint endPoint) : IAdbTransport
 {
     public IAdbChannel OpenChannel() => new Channel(endPoint);

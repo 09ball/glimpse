@@ -3,7 +3,6 @@ using Glimpse.WindowsAdapter.Validation.Worker;
 
 namespace Glimpse.WindowsAdapter.Validation;
 
-/// <summary>Starts the worker executable that sits beside this app and binds it to a Job Object before use.</summary>
 public sealed class ProcessWorkerLauncher : IWorkerLauncher, IDisposable
 {
     private const string WorkerName = "Glimpse.WindowsAdapter.Validation.Worker";

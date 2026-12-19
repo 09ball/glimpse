@@ -5,10 +5,7 @@ public static class FlowFormat
     public const int CurrentVersion = 1;
 }
 
-/// <summary>
-/// Flow v1 defaults and limits. These must match docs/flow-v1.schema.json and docs/spec.md;
-/// tests enforce that.
-/// </summary>
+// Must match docs/flow-v1.schema.json and docs/spec.md; tests enforce it.
 public static class FlowDefaults
 {
     public const double Threshold = 0.80;

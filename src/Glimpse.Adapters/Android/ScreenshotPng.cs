@@ -3,10 +3,6 @@ using Glimpse.Adapters.Imaging;
 
 namespace Glimpse.Adapters.Android;
 
-/// <summary>
-/// Bounded PNG preflight for a device screenshot: signature, IHDR (with CRC), dimensions and limits, and chunk
-/// boundaries up to a clean IEND. Not a decoder; the pixel stream is validated by the OpenCV decoder afterwards.
-/// </summary>
 internal static class ScreenshotPng
 {
     private static ReadOnlySpan<byte> Signature => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];

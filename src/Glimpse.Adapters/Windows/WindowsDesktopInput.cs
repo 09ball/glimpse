@@ -9,10 +9,7 @@ internal static class WindowsDesktopInput
     private const uint LeftDown = 0x0002;
     private const uint LeftUp = 0x0004;
 
-    /// <summary>
-    /// Runs on the worker. Once the button events are dispatched, cancellation is not checked until the native
-    /// outcome and any release have completed.
-    /// </summary>
+    // Once button events are dispatched, cancellation is ignored until the outcome and any release complete.
     internal static void Click(IWindowsDesktopNative native, MatchPoint point, CancellationToken cancellationToken, Func<MonitorRect?> snapshot)
     {
         cancellationToken.ThrowIfCancellationRequested();

@@ -2,11 +2,7 @@ namespace Glimpse.Adapters.Android;
 
 internal static class BoundedRead
 {
-    /// <summary>
-    /// Reads until end of stream. Allocation never exceeds <paramref name="limit"/> + 1 bytes. Returns the exact
-    /// bytes, or <see langword="null"/> as soon as more than <paramref name="limit"/> bytes have arrived (the data
-    /// beyond the sentinel is never buffered).
-    /// </summary>
+    // Returns null as soon as more than limit bytes arrive; allocation never exceeds limit + 1.
     public static async ValueTask<byte[]?> ReadToEndAsync(IAdbChannel channel, int limit, CancellationToken cancellationToken)
     {
         byte[] buffer = new byte[Math.Min(64 * 1024, limit + 1)];

@@ -3,10 +3,7 @@ using System.Runtime.Versioning;
 
 namespace Glimpse.WindowsAdapter.Validation;
 
-/// <summary>
-/// Registers Ctrl+Alt+F12 with RegisterHotKey on a dedicated message thread. This is passive: no keyboard hook,
-/// no input-injection API, so no mouse or keyboard events are generated. If the key is taken, registration fails.
-/// </summary>
+// Passive: no keyboard hook and no input injection. If the key is taken, registration fails.
 public sealed class WindowsAbortHotkeyRegistrar : IAbortHotkeyRegistrar
 {
     public const string Description = "Ctrl+Alt+F12";

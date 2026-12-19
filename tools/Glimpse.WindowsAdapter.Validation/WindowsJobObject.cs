@@ -2,10 +2,8 @@ using System.Runtime.InteropServices;
 
 namespace Glimpse.WindowsAdapter.Validation;
 
-/// <summary>
-/// A Job Object with KILL_ON_JOB_CLOSE. Workers assigned to it are terminated by Windows when this app's handle
-/// closes, including when the app crashes or is killed, so a worker cannot be orphaned.
-/// </summary>
+// KILL_ON_JOB_CLOSE: Windows terminates assigned workers when this app's handle closes, even on a crash, so a worker
+// cannot be orphaned.
 internal sealed class WindowsJobObject : IDisposable
 {
     private const int ExtendedLimitInformation = 9;

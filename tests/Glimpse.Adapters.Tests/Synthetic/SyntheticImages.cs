@@ -3,10 +3,7 @@ using System.IO.Compression;
 
 namespace Glimpse.Synthetic;
 
-/// <summary>
-/// Deterministic synthetic images and a small PNG writer. Everything derives from a seed through SplitMix64, so
-/// the bytes are identical on every machine and runtime. No external or third-party assets are used.
-/// </summary>
+// Deterministic: everything derives from a seed (SplitMix64). No external or third-party assets.
 internal sealed class SplitMix64(ulong seed)
 {
     private ulong _state = seed;
@@ -43,10 +40,6 @@ internal sealed class BgrImage(int width, int height)
 
 internal static class SyntheticImages
 {
-    /// <summary>
-    /// A textured pattern: a smooth random colour field plus a few random rectangles. It is defined in normalized
-    /// coordinates, so rendering it at another size gives a faithful resized version without resampling artefacts.
-    /// </summary>
     public static BgrImage Pattern(ulong seed, int width, int height)
     {
         const int grid = 12;
@@ -135,7 +128,6 @@ internal static class SyntheticImages
         return image;
     }
 
-    /// <summary>FNV-1a hash of the bytes, as 16 hex digits. Used to identify a generated corpus.</summary>
     public static string Hash(ReadOnlySpan<byte> data)
     {
         ulong h = 0xCBF29CE484222325UL;
@@ -210,7 +202,6 @@ internal static class PngBuilder
             dst[2] = src[0];
         }), extraChunksBeforeIdat);
 
-    /// <summary>An 8-bit RGBA PNG of a BGR image, with the given alpha for every pixel and an optional override for pixel 0.</summary>
     public static byte[] EncodeRgba(BgrImage image, byte alpha, byte? firstPixelAlpha = null)
     {
         var rgba = new byte[image.Width * image.Height * 4];
@@ -230,7 +221,6 @@ internal static class PngBuilder
         return Encode(image.Width, image.Height, 8, 6, WithFilterBytes(rgba, image.Width * 4, image.Height));
     }
 
-    /// <summary>An 8-bit gray+alpha PNG with a single gray level.</summary>
     public static byte[] EncodeGrayAlpha(int width, int height, byte gray, byte alpha)
     {
         var data = new byte[width * height * 2];
@@ -243,7 +233,6 @@ internal static class PngBuilder
         return Encode(width, height, 8, 4, WithFilterBytes(data, width * 2, height));
     }
 
-    /// <summary>A 16-bit RGBA PNG of one flat colour with the given 16-bit alpha.</summary>
     public static byte[] EncodeRgba16(int width, int height, ushort alpha)
     {
         var data = new byte[width * height * 8];

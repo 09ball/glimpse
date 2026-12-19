@@ -2,10 +2,7 @@ using Glimpse.Adapters.Android;
 
 namespace Glimpse.Adapters.Tests.Android;
 
-/// <summary>
-/// In-memory ADB transport. It never opens a socket, starts an adb process or talks to a device. Blocking calls
-/// complete only when the channel is disposed, like a real socket that is closed to abort a pending read.
-/// </summary>
+// Never opens a socket, starts adb or talks to a device.
 internal sealed class FakeAdbTransport : IAdbTransport
 {
     private readonly object _gate = new();
@@ -36,7 +33,6 @@ internal sealed class FakeAdbTransport : IAdbTransport
 
     public bool BlockStart { get; set; }
 
-    /// <summary>Block the read of any tap ("exec:input") request.</summary>
     public bool BlockTapRead { get; set; }
 
     public long? BlockReadAfter { get; set; }

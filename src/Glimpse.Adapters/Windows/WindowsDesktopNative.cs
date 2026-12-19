@@ -66,17 +66,12 @@ internal struct InputRecord
     public MouseInput Mouse;
 }
 
-/// <summary>
-/// Every member is called only from the worker thread. Methods that report failure return the Win32 error
-/// captured immediately after the native call.
-/// </summary>
 internal interface IWindowsDesktopNative
 {
     void ProbeDpiApis();
 
     nint GetThreadDpiContext();
 
-    /// <summary>Returns the previous context, or 0 on failure.</summary>
     nint SetThreadDpiContext(nint context);
 
     bool AreDpiContextsEqual(nint left, nint right);
@@ -93,7 +88,6 @@ internal interface IWindowsDesktopNative
 
     nint CreateDibSection(nint dc, in BitmapInfoHeader header, out nint bits, out int error);
 
-    /// <summary>A result of 0 or -1 (HGDI_ERROR) is a failure.</summary>
     nint SelectObject(nint dc, nint handle, out int error);
 
     bool BitBlt(nint destination, int width, int height, nint source, int sourceX, int sourceY, uint rasterOperation, out int error);
@@ -110,7 +104,6 @@ internal interface IWindowsDesktopNative
 
     bool GetCursorPos(out NativePoint point, out int error);
 
-    /// <summary>The unsigned count of events SendInput inserted. 0 on failure.</summary>
     uint SendInput(InputRecord[] inputs, int sizeBytes, out int error);
 }
 
@@ -132,7 +125,6 @@ internal sealed class SystemNativeLibrary : INativeLibrary
     public void Free(nint handle) => NativeLibrary.Free(handle);
 }
 
-/// <summary>Checks that the per-thread DPI APIs exist. No export address outlives the probe.</summary>
 internal static class DpiApiProbe
 {
     internal static readonly string[] RequiredExports =
@@ -168,7 +160,6 @@ internal static class DpiApiProbe
     }
 }
 
-/// <summary>Carries a visitor through the native EnumDisplayMonitors callback, which must not throw.</summary>
 internal static class MonitorEnumerationBridge
 {
     private static int s_liveHandles;
@@ -204,7 +195,6 @@ internal static class MonitorEnumerationBridge
         }
     }
 
-    /// <summary>Returns a native BOOL: 1 to continue, 0 to stop.</summary>
     internal static int Dispatch(nint monitor, nint state)
     {
         var target = (State)GCHandle.FromIntPtr(state).Target!;
