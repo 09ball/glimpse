@@ -213,8 +213,7 @@ and never shows, saves or logs pixels.
 
 ## Safety
 
-Every run path keeps a working abort (a global hotkey, plus cancellation in the CLI) and a per-step
-timeout. Tests use fake capture and input sources; they never drive the real desktop or a device.
+Every run path keeps a working abort and a per-step timeout. On Windows the abort is the passive global hotkey Ctrl+Alt+F12 (`RegisterHotKey`, no keyboard hook) plus the host's own cancellation, and a run must not start unless the hotkey registered. On Linux, including WSL, there is no global hotkey and the abort is the host's own cancellation (for the CLI, Ctrl+C); a Windows process started from WSL follows the Windows rule. See ADR 0006. Tests use fake capture and input sources; they never drive the real desktop or a device.
 
 ## Platforms
 
